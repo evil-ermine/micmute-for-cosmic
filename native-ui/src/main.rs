@@ -457,8 +457,9 @@ impl cosmic::Application for App {
         );
         if flags.action == "about" {
             app.error = Some(format!(
-                "MicMute for COSMIC {}\nevil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
-                env!("CARGO_PKG_VERSION")
+                "MicMute for COSMIC {}\n{} evil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
+                env!("CARGO_PKG_VERSION"),
+                app.t("developed_by")
             ));
         }
         let extra = if flags.action == "test-open" || flags.action == "test-close" {
@@ -678,8 +679,9 @@ impl cosmic::Application for App {
             Message::Dismiss => self.error = None,
             Message::About => {
                 self.error = Some(format!(
-                    "MicMute for COSMIC {}\nevil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
-                    env!("CARGO_PKG_VERSION")
+                    "MicMute for COSMIC {}\n{} evil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
+                    env!("CARGO_PKG_VERSION"),
+                    self.t("developed_by")
                 ))
             }
             Message::Add => self.adding = !self.adding,

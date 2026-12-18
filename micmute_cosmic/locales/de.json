@@ -69,5 +69,6 @@
   "activation_hold": "Push-to-talk (halten)",
   "activation_toggle": "Open mic (umschalten)",
   "toggle_note": "Kürzel drücken, um das Mikrofon zu öffnen. Erneut drücken, um es zu schließen.",
-  "delay_hold_only": "Die Verzögerung gilt nur für Push-to-talk. Open mic schließt beim nächsten Drücken."
+  "delay_hold_only": "Die Verzögerung gilt nur für Push-to-talk. Open mic schließt beim nächsten Drücken.",
+  "developed_by": "Entwickelt von"
 }

@@ -69,5 +69,6 @@
   "activation_hold": "Push-to-talk (maintenir)",
   "activation_toggle": "Open mic (basculer)",
   "toggle_note": "Appuyez sur le raccourci pour ouvrir le micro, puis à nouveau pour le fermer.",
-  "delay_hold_only": "Le délai après relâchement concerne uniquement Push-to-talk. Open mic se ferme à la pression suivante."
+  "delay_hold_only": "Le délai après relâchement concerne uniquement Push-to-talk. Open mic se ferme à la pression suivante.",
+  "developed_by": "Développé par"
 }
