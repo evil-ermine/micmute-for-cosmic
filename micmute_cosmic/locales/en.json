@@ -70,5 +70,7 @@
   "activation_toggle": "Open mic (toggle)",
   "toggle_note": "Press the shortcut to open the microphone. Press it again to close.",
   "delay_hold_only": "Release delay applies only to Push-to-talk. Open mic closes on the next press.",
-  "developed_by": "Developed by"
+  "developed_by": "Developed by",
+  "repository": "Repository",
+  "open_link_failed": "Could not open the link in your browser."
 }

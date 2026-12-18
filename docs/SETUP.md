@@ -120,7 +120,7 @@ The optional live integration test uses temporary silent audio streams and synth
 /usr/bin/python3 tests/integration_audio.py
 ```
 
-See [RELEASE.md](../RELEASE.md) for the release checklist and validation limits. The repository and artifacts are prepared locally; no GitHub repository is published by the build scripts.
+See [RELEASE.md](../RELEASE.md) for the release checklist and validation limits. Source is available on GitHub; the build scripts prepare local artifacts and do not publish releases.
 
 ## License and credits
 

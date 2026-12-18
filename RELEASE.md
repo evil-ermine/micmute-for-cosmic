@@ -1,6 +1,6 @@
 # Release 0.1.0 preparation
 
-MicMute for COSMIC is prepared as a local source project and Debian package. No repository, tag or public release has been published.
+MicMute for COSMIC source is published at [evil-ermine/micmute-for-cosmic](https://github.com/evil-ermine/micmute-for-cosmic). The Debian package is a release candidate; clean-system validation remains pending. No release tag is declared by this document.
 
 ## Scope
 

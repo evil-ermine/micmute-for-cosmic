@@ -70,5 +70,7 @@
   "activation_toggle": "Open mic (alternar)",
   "toggle_note": "Pressione o atalho para abrir o microfone. Pressione novamente para fechar.",
   "delay_hold_only": "O delay ao soltar vale apenas para Push-to-talk. Open mic fecha na próxima pressão.",
-  "developed_by": "Desenvolvido por"
+  "developed_by": "Desenvolvido por",
+  "repository": "Repositório",
+  "open_link_failed": "Não foi possível abrir o link no navegador."
 }

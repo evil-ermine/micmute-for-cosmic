@@ -33,4 +33,4 @@ Administrator access is unavailable in this execution environment, so a real `ap
 
 The current desktop's enabled frosted theme was tested. Separate physical-monitor scale changes, a full native light-theme switch, and manual file selection through the portal remain release-review checks. The native chooser uses libcosmic's XDG file-chooser integration and compiles against the pinned API.
 
-No GitHub repository or public release was created. The repository and author are evil-ermine/micmute-for-cosmic and evil-ermine; attribution uses the verified GitHub account’s noreply identity. See RELEASE.md.
+Source publication to GitHub is authorized. A tagged public package release remains separate from the source upload. The repository and author are evil-ermine/micmute-for-cosmic and evil-ermine; attribution uses the verified GitHub account’s noreply identity. See RELEASE.md.

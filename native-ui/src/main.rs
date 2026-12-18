@@ -84,6 +84,7 @@ enum Message {
     Toggle,
     Dismiss,
     About,
+    OpenLink(&'static str),
     Screenshot(iced::window::Screenshot),
     Add,
     AddName(String),
@@ -103,6 +104,7 @@ struct App {
     state: String,
     active: bool,
     error: Option<String>,
+    about: bool,
     capturing: Option<String>,
     busy: bool,
     polling: bool,
@@ -427,6 +429,7 @@ impl cosmic::Application for App {
             state: "setup".into(),
             active: false,
             error: None,
+            about: flags.action == "about",
             capturing: None,
             busy: false,
             polling: false,
@@ -455,13 +458,6 @@ impl cosmic::Application for App {
             "apps",
             json!({"op":"apps","applications":app.values["applications"]}),
         );
-        if flags.action == "about" {
-            app.error = Some(format!(
-                "MicMute for COSMIC {}\n{} evil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
-                env!("CARGO_PKG_VERSION"),
-                app.t("developed_by")
-            ));
-        }
         let extra = if flags.action == "test-open" || flags.action == "test-close" {
             Self::task(
                 "test",
@@ -676,13 +672,28 @@ impl cosmic::Application for App {
                 self.cancel_capture();
                 return iced::window::close(self.core.main_window_id().unwrap());
             }
-            Message::Dismiss => self.error = None,
-            Message::About => {
-                self.error = Some(format!(
-                    "MicMute for COSMIC {}\n{} evil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
-                    env!("CARGO_PKG_VERSION"),
-                    self.t("developed_by")
-                ))
+            Message::Dismiss => {
+                self.error = None;
+                self.about = false;
+            }
+            Message::About => self.about = true,
+            Message::OpenLink(url) => {
+                return cosmic::task::future(async move {
+                    let result = tokio::task::spawn_blocking(move || {
+                        Command::new("xdg-open")
+                            .arg(url)
+                            .stdout(Stdio::null())
+                            .stderr(Stdio::null())
+                            .status()
+                    })
+                    .await;
+                    let opened = matches!(result, Ok(Ok(status)) if status.success());
+                    Message::Done("link".into(), if opened {
+                        Ok(json!({}))
+                    } else {
+                        Err("open_link_failed".into())
+                    })
+                });
             }
             Message::Add => self.adding = !self.adding,
             Message::AddName(v) => self.add_name = v,
@@ -726,6 +737,25 @@ impl cosmic::Application for App {
                     .push(cosmic::iced::widget::space::horizontal())
                     .push(toggle),
             );
+        if self.about {
+            let credits = format!(
+                "MicMute for COSMIC {}\n{} evil-ermine\nGPL-3.0-or-later\nBased on ptt-mic © 2026 Greg Boggs",
+                env!("CARGO_PKG_VERSION"),
+                self.t("developed_by")
+            );
+            page = page.push(
+                settings::section()
+                    .title(self.t("about"))
+                    .add(widget::text::body(credits))
+                    .add(button::link("GitHub: evil-ermine")
+                        .trailing_icon(true)
+                        .on_press(Message::OpenLink("https://github.com/evil-ermine")))
+                    .add(button::link(format!("{}: micmute-for-cosmic", self.t("repository")))
+                        .trailing_icon(true)
+                        .on_press(Message::OpenLink("https://github.com/evil-ermine/micmute-for-cosmic")))
+                    .add(button::standard(self.t("close")).on_press(Message::Dismiss)),
+            );
+        }
         if let Some(error) = &self.error {
             let mut section = settings::section().add(widget::text::body(self.t(error)));
             if error == "capture_failed" {
