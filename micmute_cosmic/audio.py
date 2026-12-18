@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Control capture streams only; never mute the hardware source."""
+import json
+import os
+import subprocess
+from pathlib import Path
+
+class AudioError(Exception):
+    pass
+
+def command(*args):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=2)
+        if result.returncode:
+            raise AudioError(result.stderr.strip() or 'audio_unavailable')
+        return result.stdout
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise AudioError(str(error)) from error
+
+def listing(kind):
+    try:
+        return json.loads(command('pactl', '-f', 'json', 'list', kind))
+    except ValueError as error:
+        raise AudioError('audio_unavailable') from error
+
+def properties(stream, clients):
+    result = dict(clients.get(stream.get('client'), {}).get('properties', {}))
+    result.update(stream.get('properties', {}))
+    return result
+
+def identity(props):
+    app_id = props.get('pipewire.access.portal.app_id') or props.get('flatpak.app-id')
+    if app_id:
+        return ('flatpak', app_id)
+    binary = props.get('application.process.binary')
+    return ('binary', binary) if binary else None
+
+def matches(app, props):
+    if app['kind'] == 'flatpak':
+        return identity(props) == ('flatpak', app['value'])
+    return props.get('application.process.binary', '').casefold() == app['value'].casefold()
+
+def discover(saved=()):
+    clients = listing('clients')
+    streams = listing('source-outputs')
+    by_id = {c['index']: c for c in clients}
+    active = set()
+    candidates = [dict(a, active=False) for a in saved]
+    for stream in streams:
+        props = properties(stream, by_id)
+        ident = identity(props)
+        if ident:
+            active.add(ident)
+            candidates.append(dict(kind=ident[0], value=ident[1],
+                                   name=props.get('application.name') or ident[1]))
+    for client in clients:
+        props = client.get('properties', {})
+        ident = identity(props)
+        if ident and props.get('application.process.binary') not in ('pactl', 'pipewire', 'wireplumber'):
+            candidates.append(dict(kind=ident[0], value=ident[1], name=props.get('application.name') or ident[1]))
+    # Installed Flatpak applications have stable app IDs even before first recording.
+    try:
+        from gi.repository import Gio
+        for app in Gio.AppInfo.get_all():
+            if hasattr(app, 'get_string'):
+                app_id = app.get_string('X-Flatpak')
+                if app_id:
+                    candidates.append(dict(kind='flatpak', value=app_id, name=app.get_display_name()))
+    except (ImportError, ValueError):
+        pass
+    result = {}
+    saved_ids = {(a['kind'], a['value']) for a in saved}
+    for app in candidates:
+        ident = (app['kind'], app['value'])
+        if app['kind'] == 'binary' and app['value'].startswith(('cosmic-', 'xdg-', 'pipewire', 'wireplumber')) and ident not in saved_ids:
+            continue
+        app = dict(app)
+        if app['name'].lower().endswith(' input') and app['kind'] == 'binary':
+            app['name'] = app['value']
+        result.setdefault(ident, dict(app, active=ident in active))
+    return sorted(result.values(), key=lambda a: ((a['kind'], a['value']) not in saved_ids, not a.get('active', False), a['name'].casefold()))
+
+class StreamController:
+    def __init__(self, apps, query=listing, execute=command):
+        self.apps = apps
+        self.query = query
+        self.execute = execute
+        self.original = {}
+        self.error = None
+        self.count = 0
+
+    @staticmethod
+    def fingerprint(stream, props):
+        return (stream.get('client'), props.get('application.process.id'), identity(props), props.get('node.name'))
+
+    def sync(self, muted):
+        streams = self.query('source-outputs')
+        clients = {c['index']: c for c in self.query('clients')}
+        present = set()
+        count = 0
+        for stream in streams:
+            idx = stream['index']
+            props = properties(stream, clients)
+            fingerprint = self.fingerprint(stream, props)
+            present.add(idx)
+            prior = self.original.get(idx)
+            if prior and prior[0] != fingerprint:
+                self.original.pop(idx)
+                prior = None
+            selected = any(matches(app, props) for app in self.apps)
+            if not selected:
+                if prior:
+                    self.execute('pactl', 'set-source-output-mute', str(idx), '1' if prior[1] else '0')
+                    self.original.pop(idx)
+                continue
+            count += 1
+            self.original.setdefault(idx, (fingerprint, bool(stream.get('mute'))))
+            if bool(stream.get('mute')) != muted:
+                self.execute('pactl', 'set-source-output-mute', str(idx), '1' if muted else '0')
+        for idx in set(self.original) - present:
+            self.original.pop(idx)
+        self.count = count
+        self.error = None
+
+    def restore(self):
+        old = self.apps
+        self.apps = []
+        try:
+            self.sync(True)
+        finally:
+            self.apps = old
+
+class SoundPlayer:
+    def __init__(self):
+        self.children = []
+
+    def reap(self):
+        self.children = [p for p in self.children if p.poll() is None]
+
+    def play(self, values, which):
+        self.reap()
+        if not values['sound_enabled']:
+            return None
+        path = values['sound_' + which]
+        if not path or not Path(path).is_file():
+            raise AudioError('sound_missing')
+        try:
+            child = subprocess.Popen(['pw-play', '--volume', str(values['volume']), path],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as error:
+            raise AudioError('sound_failed') from error
+        self.children.append(child)
+        return child

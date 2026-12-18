@@ -1,0 +1,18 @@
+MicMute for COSMIC
+Copyright (C) 2026 evil-ermine
+
+The push-to-talk concept and the initial Linux evdev service are derived from:
+ptt-mic — Copyright (C) 2026 Greg Boggs <me@gregboggs.com>
+https://github.com/Greg-Boggs/ptt-mic
+
+The original implementation was adapted and replaced with per-application
+PulseAudio/PipeWire control, restoration of stream state, combined shortcuts,
+native Rust/libcosmic configuration UI, localization, session indicator, migration and packaging.
+
+This program is free software under GPL-3.0-or-later. See COPYING.
+No affiliation with System76, the COSMIC project or Discord is claimed.
+
+The native window uses libcosmic (System76, MPL-2.0) and its Rust dependencies.
+Their versions and source locations are recorded in native-ui/Cargo.lock.
+
+Project: https://github.com/evil-ermine/micmute-for-cosmic

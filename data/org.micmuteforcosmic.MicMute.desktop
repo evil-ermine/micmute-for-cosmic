@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=MicMute for COSMIC
+Comment=Push-to-talk for selected applications
+Comment[pt_BR]=Push-to-talk para aplicativos selecionados
+Comment[es]=Pulsar para hablar en aplicaciones seleccionadas
+Comment[fr]=Appuyer pour parler dans les applications sélectionnées
+Comment[de]=Push-to-talk für ausgewählte Anwendungen
+Comment[ru]=Управление микрофоном выбранных приложений
+Exec=micmute-for-cosmic --settings
+Icon=micmute-for-cosmic
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=microphone;mute;push-to-talk;COSMIC;
+StartupNotify=true
+StartupWMClass=micmute-for-cosmic
