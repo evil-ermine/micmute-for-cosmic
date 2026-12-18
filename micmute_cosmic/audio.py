@@ -130,6 +130,89 @@ class StreamController:
         finally:
             self.apps = old
 
+class SourceController:
+    """System-wide PTT: control all microphone sources, excluding output monitors."""
+    def __init__(self, query=listing, execute=command, baseline_path=None):
+        self.query = query
+        self.execute = execute
+        self.baseline_path = baseline_path
+        self.original = {}
+        self.error = None
+        self.count = 0
+        if baseline_path:
+            try:
+                saved = json.loads(Path(baseline_path).read_text())
+                for name, item in saved.items():
+                    if isinstance(name, str) and isinstance(item, dict) and type(item.get('mute')) is bool and isinstance(item.get('fingerprint'), list):
+                        self.original[name] = (tuple(item['fingerprint']), item['mute'])
+            except (OSError, ValueError, AttributeError):
+                pass
+
+    @staticmethod
+    def is_microphone(source):
+        props = source.get('properties', {})
+        # PulseAudio's JSON monitor_of_sink field may be null even for monitors
+        # on PipeWire. device.class/name are checked as well.
+        monitor = source.get('monitor_of_sink')
+        return (props.get('device.class') != 'monitor' and
+                not source['name'].endswith('.monitor') and
+                monitor in (None, -1, 4294967295))
+
+    @staticmethod
+    def fingerprint(source):
+        props = source.get('properties', {})
+        return (source.get('index'), props.get('object.serial'),
+                props.get('node.name'), props.get('device.serial'))
+
+    def persist(self):
+        if self.baseline_path:
+            from .config import atomic_json
+            atomic_json(Path(self.baseline_path), {name:dict(fingerprint=list(item[0]), mute=item[1]) for name,item in self.original.items()})
+
+    def sync(self, muted):
+        sources = self.query('sources')
+        present = set()
+        count = 0
+        for source in sources:
+            if not self.is_microphone(source):
+                continue
+            name = source['name']
+            present.add(name)
+            count += 1
+            fingerprint = self.fingerprint(source)
+            prior = self.original.get(name)
+            if prior is None or prior[0] != fingerprint:
+                self.original[name] = (fingerprint, bool(source.get('mute')))
+                # Persist before muting so an unexpected process restart does not
+                # forget that the microphone was originally unmuted.
+                self.persist()
+            if bool(source.get('mute')) != muted:
+                self.execute('pactl', 'set-source-mute', name, '1' if muted else '0')
+        removed = set(self.original) - present
+        for name in removed:
+            self.original.pop(name)
+        if removed:
+            self.persist()
+        self.count = count
+        self.error = None
+
+    def restore(self):
+        sources = {s['name']:s for s in self.query('sources')}
+        errors = []
+        for name, (fingerprint, muted) in list(self.original.items()):
+            source = sources.get(name)
+            if source and self.fingerprint(source) == fingerprint:
+                try:
+                    self.execute('pactl', 'set-source-mute', name, '1' if muted else '0')
+                except AudioError as error:
+                    errors.append(error)
+                    continue
+            self.original.pop(name)
+        self.persist()
+        if errors:
+            raise errors[0]
+
+
 class SoundPlayer:
     def __init__(self):
         self.children = []

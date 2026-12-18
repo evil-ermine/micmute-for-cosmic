@@ -26,8 +26,16 @@ def migrate():
             parsed[key.strip()] = value.strip()
     if parsed.get('key'):
         values['shortcut'] = [parsed['key']]
-    values['applications'] = [dict(kind='binary', value='discord', name='Discord')]
-    values['language'] = 'pt_BR'
+    # Import a Discord selection only from the legacy Discord-specific fork.
+    # Generic ptt-mic installations must not inherit this account's old target.
+    try:
+        legacy_program = (Path.home() / '.local/bin/ptt-mic').read_text()
+    except OSError:
+        legacy_program = ''
+    if ('binary.lower() == "discord"' in legacy_program or
+            "binary.lower() == 'discord'" in legacy_program):
+        values['applications'] = [dict(kind='binary', value='discord', name='Discord')]
+    values['language'] = parsed.get('language', 'auto')
     enabled = subprocess.run(['systemctl', '--user', 'is-enabled', '--quiet', 'ptt-mic.service']).returncode == 0
     values['autostart'] = enabled
     for key in ('close_delay_ms', 'volume'):

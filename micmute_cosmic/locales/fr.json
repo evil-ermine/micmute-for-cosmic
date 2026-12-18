@@ -1,6 +1,6 @@
 {
   "settings": "Paramètres",
-  "applications": "Applications",
+  "applications": "Contrôle",
   "shortcut": "Raccourci",
   "delay": "Délai après relâchement",
   "sound": "Son",
@@ -63,5 +63,15 @@
   "setup_title": "Première utilisation",
   "status": "État",
   "save_failed": "Impossible d’enregistrer les paramètres.",
-  "restore_note": "L’arrêt du contrôle rétablit l’état précédent du micro de chaque programme."
+  "restore_note": "L’arrêt du contrôle rétablit l’état précédent du micro de chaque programme.",
+  "control_mode": "Portée du micro",
+  "mode_system": "Tout le système (tous les micros)",
+  "mode_applications": "Applications sélectionnées",
+  "system_note": "Tous les micros sont coupés au démarrage du contrôle. Le son des haut-parleurs reste actif.",
+  "setup_system": "Enregistrez un raccourci pour commencer.",
+  "activation_mode": "Mode vocal",
+  "activation_hold": "Push-to-talk (maintenir)",
+  "activation_toggle": "Open mic (basculer)",
+  "toggle_note": "Appuyez sur le raccourci pour ouvrir le micro, puis à nouveau pour le fermer.",
+  "delay_hold_only": "Le délai après relâchement concerne uniquement Push-to-talk. Open mic se ferme à la pression suivante."
 }

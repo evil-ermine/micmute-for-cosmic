@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='micmute-integration-') as temp:
     config.parent.mkdir(parents=True)
     sys.path.insert(0,str(ROOT))
     from micmute_cosmic.config import DEFAULTS
-    values=dict(DEFAULTS,shortcut=['CTRL','KEY_F23'],close_delay_ms=200,sound_enabled=False,
+    values=dict(DEFAULTS,mode='applications',shortcut=['CTRL','KEY_F23'],close_delay_ms=200,sound_enabled=False,
                 applications=[dict(kind='binary',value='micmute-test-one',name='One'),dict(kind='binary',value='micmute-test-two',name='Two')])
     config.write_text(json.dumps(values))
     runtime=root/'runtime';runtime.mkdir(mode=0o700)

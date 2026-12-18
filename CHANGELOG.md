@@ -2,7 +2,9 @@
 
 ## 0.1.0
 
-- Select multiple applications for push-to-talk without muting the hardware mic.
+- Start system-wide microphone control muted; speaker/desktop-audio monitors stay unaffected.
+- Choose Push-to-talk or Open mic toggle mode; both start closed.
+- Keep optional per-application control and preserve microphone baselines across restarts.
 - Configure keyboard combinations or one mouse button, with release delay.
 - Restore each capture stream's earlier mute state when control is removed.
 - Add a COSMIC status-area menu and native libcosmic settings on Wayland.

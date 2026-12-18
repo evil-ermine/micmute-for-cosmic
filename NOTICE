@@ -5,7 +5,7 @@ The push-to-talk concept and the initial Linux evdev service are derived from:
 ptt-mic — Copyright (C) 2026 Greg Boggs <me@gregboggs.com>
 https://github.com/Greg-Boggs/ptt-mic
 
-The original implementation was adapted and replaced with per-application
+The original implementation was adapted and replaced with system-wide and optional per-application
 PulseAudio/PipeWire control, restoration of stream state, combined shortcuts,
 native Rust/libcosmic configuration UI, localization, session indicator, migration and packaging.
 

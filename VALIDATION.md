@@ -8,7 +8,9 @@ The local release ELF targets amd64 and requires glibc 2.43. The package declare
 
 ## Passed checks
 
-- **18 deterministic tests:** chord completion/release, mixed input devices, modifier normalization, mouse buttons, delay/cancellation/reset, app-specific capture control, restoration, stream-index reuse, Flatpak matching, configuration defaults/validation, all six complete translation catalogs, native JSON bridge, isolated install/upgrade/remove and legacy migration.
+- **26 deterministic tests:** chord completion/release, mixed input devices, modifier normalization, mouse buttons, delay/cancellation/reset, app-specific capture control, restoration, stream-index reuse, Flatpak matching, configuration defaults/validation, all six complete translation catalogs, native JSON bridge, isolated install/upgrade/remove and legacy migration.
+- **System-wide startup:** after updating the installed service, the physical microphone and the virtual microphone source were both observed muted before any shortcut press. Desktop/speaker-audio monitors remained unmuted.
+- **Open mic:** two silent virtual microphones opened on the first shortcut press, remained open after release, and closed on the next press. Stop restored their original states. Unit tests also cover repeat suppression, chords, reset and persisted microphone baselines.
 - **Live audio:** synthetic Ctrl + F23 from separate devices controlled two silent capture streams, leaving a third unchanged. A 200 ms release delay, repress cancellation, deselection and SIGTERM restoration passed. This test did not record the physical microphone.
 - **Live shortcut bridge:** capture returned Ctrl + F23, cancellation released the guard, and neither action saved preferences. The device scan was corrected to avoid delays caused by opening and closing unrelated evdev nodes.
 - **Native COSMIC:** the actual window opened on Wayland. Audit output reported `frosted_windows=true` and the system theme's background alpha; protocol tracing showed `ext_background_effect_surface_v1.set_blur_region`. The window process did not load GTK.

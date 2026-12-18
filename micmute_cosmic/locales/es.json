@@ -1,6 +1,6 @@
 {
   "settings": "Configuración",
-  "applications": "Aplicaciones",
+  "applications": "Control",
   "shortcut": "Atajo",
   "delay": "Retardo al soltar",
   "sound": "Sonido",
@@ -63,5 +63,15 @@
   "setup_title": "Primer uso",
   "status": "Estado",
   "save_failed": "No se pudo guardar la configuración.",
-  "restore_note": "Detener el control restaura el estado anterior del micrófono de cada programa."
+  "restore_note": "Detener el control restaura el estado anterior del micrófono de cada programa.",
+  "control_mode": "Alcance del micrófono",
+  "mode_system": "Todo el sistema (todos los micrófonos)",
+  "mode_applications": "Aplicaciones seleccionadas",
+  "system_note": "Todos los micrófonos se silencian al iniciar el control. El audio de los altavoces no se silencia.",
+  "setup_system": "Captura un atajo para comenzar.",
+  "activation_mode": "Modo de voz",
+  "activation_hold": "Push-to-talk (mantener)",
+  "activation_toggle": "Open mic (alternar)",
+  "toggle_note": "Pulsa el atajo para abrir el micrófono. Vuelve a pulsarlo para cerrar.",
+  "delay_hold_only": "El retardo al soltar solo se aplica a Push-to-talk. Open mic se cierra con la siguiente pulsación."
 }

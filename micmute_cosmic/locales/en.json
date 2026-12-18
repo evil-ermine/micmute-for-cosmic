@@ -1,6 +1,6 @@
 {
   "settings": "Settings",
-  "applications": "Applications",
+  "applications": "Control",
   "shortcut": "Shortcut",
   "delay": "Release delay",
   "sound": "Sound",
@@ -63,5 +63,15 @@
   "setup_title": "First use",
   "status": "Status",
   "save_failed": "Could not save settings.",
-  "restore_note": "Stopping control restores each program’s previous microphone state."
+  "restore_note": "Stopping control restores each program’s previous microphone state.",
+  "control_mode": "Microphone scope",
+  "mode_system": "System-wide (all microphones)",
+  "mode_applications": "Selected applications",
+  "system_note": "All microphone sources are muted when control starts. Speaker audio is not muted.",
+  "setup_system": "Capture a shortcut to begin.",
+  "activation_mode": "Voice mode",
+  "activation_hold": "Push-to-talk (hold)",
+  "activation_toggle": "Open mic (toggle)",
+  "toggle_note": "Press the shortcut to open the microphone. Press it again to close.",
+  "delay_hold_only": "Release delay applies only to Push-to-talk. Open mic closes on the next press."
 }

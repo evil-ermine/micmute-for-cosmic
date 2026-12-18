@@ -190,11 +190,13 @@ class Indicator(dbus.service.Object):
         snapshot = (key, state.get('error'), repr(values), self.active)
         if snapshot != self.snapshot:
             self.snapshot = snapshot
+            if key == 'setup' and values['mode'] == 'system':
+                key = 'setup_system'
             self.title = 'MicMute for COSMIC · ' + self.t(key)
-            self.tooltip = self.t(state.get('error') or key) + '\n' + (shortcut_label(values['shortcut']) or self.t('not_set'))
+            self.tooltip = self.t(state.get('error') or key) + '\n' + self.t('mode_system' if values['mode'] == 'system' else 'mode_applications') + '\n' + self.t('activation_toggle' if values['activation'] == 'toggle' else 'activation_hold') + '\n' + (shortcut_label(values['shortcut']) or self.t('not_set'))
             self.icon = ('microphone-sensitivity-high-symbolic' if key == 'open' else
                          'media-playback-stop-symbolic' if key == 'stopped' else
-                         'dialog-warning-symbolic' if state.get('error') or key in ('setup', 'permissions') else
+                         'dialog-warning-symbolic' if state.get('error') or (key.startswith('setup') or key == 'permissions') else
                          'microphone-sensitivity-muted-symbolic')
             self.NewIcon(); self.NewTitle(); self.NewToolTip()
             self.menu.revision += 1

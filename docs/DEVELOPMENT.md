@@ -1,6 +1,6 @@
 # Development
 
-The native window uses Rust/libcosmic. Python handles the global shortcut, per-program audio streams, session indicator and preferences. The UI communicates with the backend through a local JSON subprocess bridge.
+The native window uses Rust/libcosmic. Python handles the global shortcut, system-wide sources and optional per-program audio streams, session indicator and preferences. The UI communicates with the backend through a local JSON subprocess bridge.
 
 Build dependencies include Rust/Cargo, Python 3, evdev, DBus/PyGObject and the Wayland, xkbcommon, fontconfig, freetype and EGL development packages. The exact libcosmic source revision and Rust dependencies are pinned in native-ui/Cargo.lock.
 
@@ -26,6 +26,7 @@ Optional live checks require an audio session and uinput access:
 ```sh
 /usr/bin/python3 tests/integration_audio.py
 /usr/bin/python3 tests/integration_capture.py
+/usr/bin/python3 tests/integration_system.py
 ```
 
 The audio test uses silent virtual streams and does not record the hardware microphone. Neither integration test saves the user's preferences. Native layout export can use `MICMUTE_UI_SNAPSHOT`, `MICMUTE_UI_SNAPSHOT_EXIT` and `MICMUTE_UI_PAGE`; `MICMUTE_SETTINGS_FILE` isolates app preferences without changing the desktop theme.

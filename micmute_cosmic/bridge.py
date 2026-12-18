@@ -118,8 +118,10 @@ def dispatch(request):
             save(previous)
             raise
         services.control('start', services.INDICATOR)
-        if ready(values):
-            services.control('restart', services.ENGINE)
+        if services.active():
+            services.control('kill', '--signal=SIGUSR1', services.ENGINE)
+        elif ready(values):
+            services.control('start', services.ENGINE)
         return snapshot()
     if op == 'toggle':
         if not ready(load()):

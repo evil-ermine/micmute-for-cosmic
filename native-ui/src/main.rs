@@ -73,6 +73,8 @@ enum Message {
     Sounds(bool),
     AutoStart(bool),
     Language(usize),
+    Mode(usize),
+    Activation(usize),
     SoundPath(bool, String),
     Choose(bool),
     Chosen(bool, Option<String>),
@@ -171,14 +173,20 @@ impl App {
     }
     fn apply_status(&mut self, data: &Value) {
         self.active = data["active"].as_bool().unwrap_or(false);
+        let system = self.values["mode"] == "system";
         self.state = if self.values["shortcut"]
             .as_array()
             .is_none_or(|a| a.is_empty())
-            || self.values["applications"]
-                .as_array()
-                .is_none_or(|a| a.is_empty())
+            || (!system
+                && self.values["applications"]
+                    .as_array()
+                    .is_none_or(|a| a.is_empty()))
         {
-            "setup".into()
+            if system {
+                "setup_system".into()
+            } else {
+                "setup".into()
+            }
         } else {
             data["status"]["error"]
                 .as_str()
@@ -213,6 +221,23 @@ impl App {
             .width(Length::Fill);
         match self.page {
             0 => {
+                let modes = vec![self.t("mode_system"), self.t("mode_applications")];
+                let system = self.values["mode"] == "system";
+                column = column.push(settings::section().title(self.t("control_mode")).add(
+                    widget::dropdown(modes, Some(if system { 0 } else { 1 }), Message::Mode),
+                ));
+                if system {
+                    return column
+                        .push(widget::text::body(self.t("system_note")))
+                        .push(widget::text::body(self.t(
+                            if self.values["activation"] == "toggle" {
+                                "toggle_note"
+                            } else {
+                                "shortcut_note"
+                            },
+                        )))
+                        .into();
+                }
                 column = column.push(widget::text::body(self.t("apps_note"))).push(
                     widget::row::with_capacity(4)
                         .spacing(8)
@@ -259,6 +284,18 @@ impl App {
                 }
             }
             1 => {
+                let activations = vec![self.t("activation_hold"), self.t("activation_toggle")];
+                column = column.push(settings::section().title(self.t("activation_mode")).add(
+                    widget::dropdown(
+                        activations,
+                        Some(if self.values["activation"] == "toggle" {
+                            1
+                        } else {
+                            0
+                        }),
+                        Message::Activation,
+                    ),
+                ));
                 column = column.push(
                     settings::section()
                         .title(self.t("shortcut"))
@@ -272,7 +309,13 @@ impl App {
                                 },
                             ),
                         ))
-                        .add(widget::text::body(self.t("shortcut_note"))),
+                        .add(widget::text::body(self.t(
+                            if self.values["activation"] == "toggle" {
+                                "toggle_note"
+                            } else {
+                                "shortcut_note"
+                            },
+                        ))),
                 );
                 if self.capturing.is_some() {
                     column = column
@@ -286,6 +329,9 @@ impl App {
                 }
             }
             2 => {
+                if self.values["activation"] == "toggle" {
+                    return widget::text::body(self.t("delay_hold_only")).into();
+                }
                 let delay = self.values["close_delay_ms"].as_u64().unwrap_or(0) as f32;
                 column = column.push(widget::text::body(self.t("delay_note"))).push(
                     settings::section().title(self.t("delay")).add(
@@ -594,6 +640,12 @@ impl cosmic::Application for App {
             Message::Volume(v) => self.values["volume"] = json!(f64::from(v) / 100.),
             Message::Sounds(v) => self.values["sound_enabled"] = json!(v),
             Message::AutoStart(v) => self.values["autostart"] = json!(v),
+            Message::Activation(i) => {
+                self.values["activation"] = json!(if i == 0 { "hold" } else { "toggle" });
+            }
+            Message::Mode(i) => {
+                self.values["mode"] = json!(if i == 0 { "system" } else { "applications" });
+            }
             Message::Language(i) => {
                 if let Some(lang) = ["auto", "pt_BR", "en", "es", "fr", "de", "ru"].get(i) {
                     self.values["language"] = json!(lang);
@@ -689,7 +741,7 @@ impl cosmic::Application for App {
             self.t(&self.state)
         };
         let toggle = button::standard(self.t(if self.active { "stop" } else { "start" }))
-            .on_press_maybe(if self.state != "setup" || self.active {
+            .on_press_maybe(if !self.state.starts_with("setup") || self.active {
                 Some(Message::Toggle)
             } else {
                 None

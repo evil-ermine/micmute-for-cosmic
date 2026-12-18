@@ -9,7 +9,7 @@ from evdev import ecodes
 NAME = 'micmute-for-cosmic'
 LANGUAGES = ('auto', 'pt_BR', 'en', 'es', 'fr', 'de', 'ru')
 SOUNDS = Path('/usr/share/sounds/freedesktop/stereo')
-DEFAULTS = dict(schema_version=1, shortcut=[], applications=[], close_delay_ms=0,
+DEFAULTS = dict(schema_version=1, mode='system', activation='hold', shortcut=[], applications=[], close_delay_ms=0,
                 sound_enabled=True, volume=0.4, language='auto', autostart=False,
                 sound_open=str(SOUNDS / 'device-added.oga'),
                 sound_close=str(SOUNDS / 'device-removed.oga'))
@@ -54,6 +54,10 @@ def validate(data):
     result.update({k: v for k, v in data.items() if k in DEFAULTS})
     if result['schema_version'] != 1:
         raise ValueError('config_version')
+    if result['mode'] not in ('system', 'applications'):
+        raise ValueError('config_invalid')
+    if result['activation'] not in ('hold', 'toggle'):
+        raise ValueError('config_invalid')
     keys = result['shortcut']
     if not isinstance(keys, list) or len(keys) > 8:
         raise ValueError('shortcut_invalid')
@@ -118,4 +122,4 @@ def save(values):
     return result
 
 def ready(values):
-    return bool(values['shortcut'] and values['applications'])
+    return bool(values['shortcut'] and (values['mode'] == 'system' or values['applications']))

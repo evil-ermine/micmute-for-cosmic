@@ -1,6 +1,6 @@
 {
   "settings": "Einstellungen",
-  "applications": "Anwendungen",
+  "applications": "Steuerung",
   "shortcut": "Tastenkürzel",
   "delay": "Verzögerung beim Loslassen",
   "sound": "Ton",
@@ -63,5 +63,15 @@
   "setup_title": "Erste Einrichtung",
   "status": "Status",
   "save_failed": "Einstellungen konnten nicht gespeichert werden.",
-  "restore_note": "Beim Anhalten wird der vorherige Mikrofonstatus jedes Programms wiederhergestellt."
+  "restore_note": "Beim Anhalten wird der vorherige Mikrofonstatus jedes Programms wiederhergestellt.",
+  "control_mode": "Mikrofonbereich",
+  "mode_system": "Systemweit (alle Mikrofone)",
+  "mode_applications": "Ausgewählte Anwendungen",
+  "system_note": "Beim Start der Steuerung werden alle Mikrofone stummgeschaltet. Lautsprecherton bleibt aktiv.",
+  "setup_system": "Zum Starten ein Tastenkürzel erfassen.",
+  "activation_mode": "Sprechmodus",
+  "activation_hold": "Push-to-talk (halten)",
+  "activation_toggle": "Open mic (umschalten)",
+  "toggle_note": "Kürzel drücken, um das Mikrofon zu öffnen. Erneut drücken, um es zu schließen.",
+  "delay_hold_only": "Die Verzögerung gilt nur für Push-to-talk. Open mic schließt beim nächsten Drücken."
 }

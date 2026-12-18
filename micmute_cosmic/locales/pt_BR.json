@@ -1,6 +1,6 @@
 {
   "settings": "Configurações",
-  "applications": "Aplicativos",
+  "applications": "Controle",
   "shortcut": "Atalho",
   "delay": "Delay ao soltar",
   "sound": "Som",
@@ -63,5 +63,15 @@
   "setup_title": "Primeiro uso",
   "status": "Estado",
   "save_failed": "Não foi possível salvar as configurações.",
-  "restore_note": "Parar o controle restaura o estado anterior do microfone de cada programa."
+  "restore_note": "Parar o controle restaura o estado anterior do microfone de cada programa.",
+  "control_mode": "Alcance do microfone",
+  "mode_system": "Sistema inteiro (todos os microfones)",
+  "mode_applications": "Aplicativos selecionados",
+  "system_note": "Todos os microfones ficam mutados ao iniciar o controle. O som dos alto-falantes não é mutado.",
+  "setup_system": "Capture um atalho para começar.",
+  "activation_mode": "Modo de fala",
+  "activation_hold": "Push-to-talk (segurar)",
+  "activation_toggle": "Open mic (alternar)",
+  "toggle_note": "Pressione o atalho para abrir o microfone. Pressione novamente para fechar.",
+  "delay_hold_only": "O delay ao soltar vale apenas para Push-to-talk. Open mic fecha na próxima pressão."
 }

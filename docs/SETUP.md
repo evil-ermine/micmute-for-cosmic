@@ -1,8 +1,8 @@
 # MicMute for COSMIC
 
-Push-to-talk for the applications you select, with a panel indicator and a settings window for COSMIC on Wayland. Hold a shortcut to open the selected applications' microphones; release it to close them after an optional delay.
+System-wide microphone control with a panel indicator and native settings for COSMIC on Wayland. Both voice modes start muted: Push-to-talk opens while the shortcut is held; Open mic toggles open/closed on successive shortcut presses.
 
-The hardware microphone and unselected applications stay outside its control. Selecting a browser controls the browser's microphone streams across its tabs, not individual websites.
+System-wide mode controls every microphone source exposed by the PipeWire/PulseAudio server, including virtual microphone inputs. Speaker/desktop-audio monitor sources are excluded. The optional selected-application scope changes only matching capture streams; in that scope hardware sources and unselected applications are left alone. Selecting a browser includes its microphone-using tabs, not individual websites.
 
 ## Install
 
@@ -14,13 +14,13 @@ Download the `.deb`, open a terminal in its folder, and run:
 sudo apt install ./micmute-for-cosmic_0.1.0_amd64.deb
 ```
 
-Then open **MicMute for COSMIC** in the application menu. The installer does not enable global microphone control or session startup for a new account.
+Then open **MicMute for COSMIC** in the application menu. The installer does not activate microphone control until a shortcut has been configured. Session startup is off for a new account.
 
 On first use:
 
-1. Select the applications you want to control. Open an application and use **Refresh** if it is missing. Saved applications remain available when closed. Flatpak applications with known IDs can be listed before they record audio; native applications may need to connect to the audio server first. **Add program** accepts an exact executable name for applications that cannot be detected automatically.
+1. Keep the default **System-wide** scope, or choose **Selected applications** and mark the applications you want to control. Open an application and use **Refresh** if it is missing. Saved applications remain available when closed. Flatpak applications with known IDs can be listed before they record audio; native applications may need to connect to the audio server first. **Add program** accepts an exact executable name for applications that cannot be detected automatically.
 2. Use **Capture shortcut**, press a key or keyboard combination, and release every key. One mouse button is also supported. Escape cancels capture. Review the result before saving.
-3. Set the release delay and sound cues, then **Save**. The control starts once both a shortcut and applications are configured.
+3. Set the release delay and sound cues, then **Save**. System-wide control starts muted once a shortcut is configured. The application scope additionally requires selected applications. Choose Push-to-talk or Open mic in the shortcut page.
 4. In your calling application, select **Voice Activity** rather than its own push-to-talk mode, and adjust its sensitivity as needed.
 
 Use the microphone icon in COSMIC's status area to open settings, stop/restart control, test the sound or quit. Stopping restores each controlled stream's original mute state. **Start with the session** is optional.
@@ -41,8 +41,10 @@ Sign out and sign back in, then reopen the app. The `input` group grants access 
 
 | Setting | Clean installation |
 | --- | --- |
+| Microphone scope | System-wide |
+| Voice mode | Push-to-talk; Open mic is optional |
 | Shortcut | Unset until captured |
-| Applications | None selected |
+| Applications | None selected; selection is used only in the optional application scope |
 | Release delay | 0 ms; configurable from 0 to 5000 ms |
 | Sound | Enabled, freedesktop cues, 40% volume |
 | Language | Automatic, based on the desktop session; English fallback |
@@ -51,7 +53,7 @@ Sign out and sign back in, then reopen the app. The `input` group grants access 
 
 Languages: Português (Brasil), English, Español, Français, Deutsch, Русский. Translations apply to settings, the indicator menu, status text and errors; application and file names remain unchanged.
 
-Keyboard combinations work in either press order, with Ctrl/Alt/Shift/Super accepted from either side. Releasing any component starts the close delay. Completing the shortcut again cancels a pending close without playing a second opening cue. Extra keys do not interrupt an otherwise complete shortcut. The focused application also receives these keys. Combinations of keyboard and mouse are not included in version 0.1.0.
+Keyboard combinations work in either press order, with Ctrl/Alt/Shift/Super accepted from either side. In Push-to-talk, releasing any component starts the close delay. Completing the shortcut again cancels a pending close without playing a second opening cue. In Open mic, a completed shortcut toggles the microphone once, releasing it does not close the mic, and the next completed press closes it immediately. Key repeats do not toggle repeatedly; release delay is not used in Open mic. Extra keys do not interrupt an otherwise complete shortcut. The focused application also receives these keys. Combinations of keyboard and mouse are not included in version 0.1.0.
 
 Sounds are played on actual state transitions. Testing a sound does not change the microphone state. Missing or unplayable files produce an error in the preview. Muting and preview use the system audio tools, so supported formats depend on `pw-play`.
 
@@ -59,7 +61,7 @@ The settings window is a native Rust/libcosmic application. It uses COSMIC navig
 
 ## Migration from ptt-mic
 
-At first launch, if the new settings file does not exist, an existing `~/.config/ptt-mic/config` is migrated. The old key (including F24), Discord selection, available sound/delay choices and enabled session startup are preserved. The old services are stopped and disabled to prevent competing control. Backups of the legacy config and user units are stored under `$XDG_STATE_HOME/micmute-for-cosmic/backups` (normally `~/.local/state`). Existing external Input Remapper presets are left in place and are not shipped to other users.
+At first launch, if the new settings file does not exist, an existing `~/.config/ptt-mic/config` is migrated. The old key (including F24), sound/delay choices and enabled session startup are preserved. A Discord selection is imported only from the Discord-specific legacy fork; generic legacy installs do not receive that target. Explicit language preferences are kept; otherwise language follows the system. System-wide Push-to-talk is the default; the saved application selection remains available if the application scope is chosen. The old services are stopped and disabled to prevent competing control. Backups of the legacy config and user units are stored under `$XDG_STATE_HOME/micmute-for-cosmic/backups` (normally `~/.local/state`). Existing external Input Remapper presets are left in place and are not shipped to other users.
 
 A recognized legacy `Desktop/Scripts/micmute.sh` launcher is backed up and redirected to the new services. Legacy files are kept, so rollback can be performed from the backup. New installs contain no personal key remapping, device IDs, user paths or selected applications.
 
@@ -69,9 +71,9 @@ Settings are stored in `$XDG_CONFIG_HOME/micmute-for-cosmic/settings.json`, norm
 
 - **No tray icon:** enable COSMIC's Status Area panel applet. Settings remain accessible from the application menu.
 - **No keyboard response:** check input-device permissions, capture the shortcut again and verify any external remapping is active. The daemon redetects devices after hotplug.
-- **Microphone not controlled:** the app must expose capture streams through the PulseAudio-compatible server. Direct ALSA or unrelated capture paths are not covered. Check the program selection and whether its executable/app ID matches. Some wrappers/helpers require a separately detected entry.
+- **Microphone not controlled:** system-wide control requires microphone sources on the PulseAudio-compatible server; application scope requires matching capture streams. Direct ALSA or unrelated capture paths are not covered. Check the program selection and whether its executable/app ID matches. Some wrappers/helpers require a separately detected entry.
 - **Browser calls:** selection affects all microphone-using tabs in the browser.
-- **New capture stream:** new streams are checked approximately every 200 ms, plus command execution time. This is application-level control, not a guarantee that the first captured samples are blocked before a new stream appears.
+- **New capture stream:** new microphone sources or selected-application streams are checked approximately every 200 ms, plus command execution time. This does not guarantee preventive blocking of the first samples from a newly connected input or newly created capture stream.
 - **No audio server:** start a normal desktop session with PipeWire/PulseAudio support.
 - **Invalid settings file:** the UI refuses to overwrite invalid or unsupported settings. Restore a backup, or move the invalid file aside before launching again.
 
