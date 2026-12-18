@@ -124,9 +124,10 @@ def dispatch(request):
             services.control('start', services.ENGINE)
         return snapshot()
     if op == 'toggle':
-        if not ready(load()):
+        active = services.active()
+        if not active and not ready(load()):
             raise ValueError('setup')
-        services.control('stop' if services.active() else 'start', services.ENGINE)
+        services.control('stop' if active else 'start', services.ENGINE)
         return status()
     if op == 'test':
         values = validate(request['values'])

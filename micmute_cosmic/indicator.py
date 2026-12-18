@@ -51,7 +51,7 @@ class Menu(dbus.service.Object):
         if ident == 1:
             self.indicator.spawn('--settings')
         elif ident == 2:
-            if not ready(self.indicator.values):
+            if not self.indicator.active and not ready(self.indicator.values):
                 self.indicator.spawn('--settings')
             else:
                 self.indicator.action('stop' if self.indicator.active else 'start')
@@ -190,10 +190,8 @@ class Indicator(dbus.service.Object):
         snapshot = (key, state.get('error'), repr(values), self.active)
         if snapshot != self.snapshot:
             self.snapshot = snapshot
-            if key == 'setup' and values['mode'] == 'system':
-                key = 'setup_system'
             self.title = 'MicMute for COSMIC · ' + self.t(key)
-            self.tooltip = self.t(state.get('error') or key) + '\n' + self.t('mode_system' if values['mode'] == 'system' else 'mode_applications') + '\n' + self.t('activation_toggle' if values['activation'] == 'toggle' else 'activation_hold') + '\n' + (shortcut_label(values['shortcut']) or self.t('not_set'))
+            self.tooltip = self.t(state.get('error') or key) + '\n' + self.t('mode_applications') + '\n' + self.t('activation_toggle' if values['activation'] == 'toggle' else 'activation_hold') + '\n' + (shortcut_label(values['shortcut']) or self.t('not_set'))
             self.icon = ('microphone-sensitivity-high-symbolic' if key == 'open' else
                          'media-playback-stop-symbolic' if key == 'stopped' else
                          'dialog-warning-symbolic' if state.get('error') or (key.startswith('setup') or key == 'permissions') else

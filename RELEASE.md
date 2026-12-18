@@ -10,8 +10,8 @@ The source includes a GPL-3.0-or-later license, upstream attribution, a changelo
 
 ## Validation record
 
-- Core suite: system-wide source mute, baseline persistence, Open mic toggle, shortcut combinations, cross-device input state, release delay, repeated presses, reset behavior, selected-stream control, restoration, stream-index reuse, Flatpak identity, clean-install defaults, validation and complete translation catalogs.
-- Live audio integration: two selected silent capture streams and an unselected third stream; cross-device Ctrl + F23; delay and cancellation; deselection; bounded SIGTERM shutdown and restoration. The hardware microphone is not recorded by this test.
+- Core suite: all-app default mute, selected-app opening, stream baseline persistence, Open mic toggle, shortcut combinations, cross-device input state, release delay, repeated presses, reset behavior, selected-stream control, restoration, stream-index reuse, Flatpak identity, clean-install defaults, validation and complete translation catalogs.
+- Live audio integration: two selected silent capture streams and an initially unmuted, unselected third stream forced muted; cross-device Ctrl + F23; delay and cancellation; deselection; bounded SIGTERM shutdown and restoration. The hardware microphone is not recorded by this test.
 - UI: the initial GTK prototype was replaced with native libcosmic after the visual review. Native startup confirmed frosted_windows=true, theme transparency and Wayland background-effect blur-region requests. Final native layout and bridge checks are recorded in VALIDATION.md.
 - Additional installation/indicator/package results are recorded in VALIDATION.md at delivery.
 

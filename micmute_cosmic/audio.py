@@ -81,57 +81,79 @@ def discover(saved=()):
     return sorted(result.values(), key=lambda a: ((a['kind'], a['value']) not in saved_ids, not a.get('active', False), a['name'].casefold()))
 
 class StreamController:
-    def __init__(self, apps, query=listing, execute=command):
+    """Mute every capture stream; only selected apps may open via the shortcut."""
+    def __init__(self, apps, query=listing, execute=command, baseline_path=None):
         self.apps = apps
         self.query = query
         self.execute = execute
+        self.baseline_path = baseline_path
         self.original = {}
         self.error = None
         self.count = 0
+        if baseline_path:
+            try:
+                saved = json.loads(Path(baseline_path).read_text())
+                for index, item in saved.items():
+                    if type(item.get('mute')) is bool and isinstance(item.get('fingerprint'), list):
+                        self.original[int(index)] = (tuple(item['fingerprint']), item['mute'])
+            except (OSError, ValueError, AttributeError, TypeError):
+                pass
 
     @staticmethod
     def fingerprint(stream, props):
-        return (stream.get('client'), props.get('application.process.id'), identity(props), props.get('node.name'))
+        ident = identity(props) or (None, None)
+        return (stream.get('client'), props.get('application.process.id'), *ident, props.get('node.name'))
+
+    def persist(self):
+        if self.baseline_path:
+            from .config import atomic_json
+            atomic_json(Path(self.baseline_path), {str(index): dict(fingerprint=list(item[0]), mute=item[1])
+                        for index, item in self.original.items()})
 
     def sync(self, muted):
         streams = self.query('source-outputs')
         clients = {c['index']: c for c in self.query('clients')}
         present = set()
-        count = 0
         for stream in streams:
             idx = stream['index']
             props = properties(stream, clients)
             fingerprint = self.fingerprint(stream, props)
             present.add(idx)
             prior = self.original.get(idx)
-            if prior and prior[0] != fingerprint:
-                self.original.pop(idx)
-                prior = None
+            if prior is None or prior[0] != fingerprint:
+                self.original[idx] = (fingerprint, bool(stream.get('mute')))
+                self.persist()
             selected = any(matches(app, props) for app in self.apps)
-            if not selected:
-                if prior:
-                    self.execute('pactl', 'set-source-output-mute', str(idx), '1' if prior[1] else '0')
-                    self.original.pop(idx)
-                continue
-            count += 1
-            self.original.setdefault(idx, (fingerprint, bool(stream.get('mute'))))
-            if bool(stream.get('mute')) != muted:
-                self.execute('pactl', 'set-source-output-mute', str(idx), '1' if muted else '0')
-        for idx in set(self.original) - present:
+            target = muted or not selected
+            if bool(stream.get('mute')) != target:
+                self.execute('pactl', 'set-source-output-mute', str(idx), '1' if target else '0')
+        removed = set(self.original) - present
+        for idx in removed:
             self.original.pop(idx)
-        self.count = count
+        if removed:
+            self.persist()
+        self.count = len(streams)
         self.error = None
 
     def restore(self):
-        old = self.apps
-        self.apps = []
-        try:
-            self.sync(True)
-        finally:
-            self.apps = old
+        streams = {s['index']: s for s in self.query('source-outputs')}
+        clients = {c['index']: c for c in self.query('clients')}
+        errors = []
+        for idx, (fingerprint, muted) in list(self.original.items()):
+            stream = streams.get(idx)
+            if stream and self.fingerprint(stream, properties(stream, clients)) == fingerprint:
+                try:
+                    self.execute('pactl', 'set-source-output-mute', str(idx), '1' if muted else '0')
+                except AudioError as error:
+                    errors.append(error)
+                    continue
+            self.original.pop(idx)
+        self.persist()
+        if errors:
+            raise errors[0]
 
 class SourceController:
-    """System-wide PTT: control all microphone sources, excluding output monitors."""
+    """Legacy source controller, retained only for recovery of pre-upgrade mute state."""
     def __init__(self, query=listing, execute=command, baseline_path=None):
         self.query = query
         self.execute = execute

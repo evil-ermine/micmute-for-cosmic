@@ -68,7 +68,7 @@ class DeviceTests(unittest.TestCase):
 
 class AudioTests(unittest.TestCase):
     def setUp(self):
-        self.streams=[self.stream(1,'voice-app',False),self.stream(2,'recorder',True)]
+        self.streams=[self.stream(1,'voice-app',False),self.stream(2,'recorder',False)]
         self.calls=[]
         self.controller=StreamController([dict(kind='binary',value='voice-app',name='Voice')],self.query,self.execute)
 
@@ -82,14 +82,14 @@ class AudioTests(unittest.TestCase):
         self.calls.append(args)
         next(s for s in self.streams if s['index']==int(args[2]))['mute']=args[3]=='1'
 
-    def test_selected_only_and_restore(self):
+    def test_all_apps_muted_only_selected_open_and_restore(self):
         self.controller.sync(True)
         self.assertTrue(self.streams[0]['mute'])
         self.controller.sync(False)
         self.assertFalse(self.streams[0]['mute']);self.assertTrue(self.streams[1]['mute'])
         self.controller.restore()
-        self.assertFalse(self.streams[0]['mute']);self.assertTrue(self.streams[1]['mute'])
-        self.assertTrue(all(c[:2]==('pactl','set-source-output-mute') and c[2]=='1' for c in self.calls))
+        self.assertFalse(self.streams[0]['mute']);self.assertFalse(self.streams[1]['mute'])
+        self.assertTrue(all(c[:2]==('pactl','set-source-output-mute') for c in self.calls))
 
     def test_original_muted_state(self):
         self.streams[0]['mute']=True
@@ -104,7 +104,7 @@ class AudioTests(unittest.TestCase):
         self.assertTrue(self.streams[2]['mute'])
         self.controller.apps=[]
         self.controller.sync(True)
-        self.assertFalse(self.streams[0]['mute']);self.assertFalse(self.streams[2]['mute'])
+        self.assertTrue(self.streams[0]['mute']);self.assertTrue(self.streams[2]['mute'])
 
     def test_reused_index_not_restored_to_another_program(self):
         self.controller.sync(True)
@@ -118,6 +118,34 @@ class AudioTests(unittest.TestCase):
         self.controller.apps=[dict(kind='flatpak',value='org.example.Voice',name='Voice')]
         self.controller.sync(True)
         self.assertTrue(self.streams[0]['mute'])
+
+    def test_empty_selection_unknown_and_new_unselected_stream_stay_muted(self):
+        self.controller.apps=[]
+        self.streams.append(dict(index=3, client=3, mute=False, properties={}))
+        self.controller.sync(False)
+        self.assertTrue(all(s['mute'] for s in self.streams))
+        self.streams.append(self.stream(4, 'new-app', False))
+        self.controller.sync(False)
+        self.assertTrue(all(s['mute'] for s in self.streams))
+        self.controller.restore()
+        self.assertFalse(any(s['mute'] for s in self.streams))
+
+    def test_deselection_closes_an_open_stream(self):
+        self.controller.sync(False)
+        self.assertFalse(self.streams[0]['mute'])
+        self.controller.apps=[]
+        self.controller.sync(False)
+        self.assertTrue(all(s['mute'] for s in self.streams))
+
+    def test_stream_baseline_survives_restart(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline=Path(tmp)/'streams.json'
+            first=StreamController(self.controller.apps,self.query,self.execute,baseline)
+            first.sync(True)
+            second=StreamController(self.controller.apps,self.query,self.execute,baseline)
+            second.sync(True);second.restore()
+            self.assertFalse(any(s['mute'] for s in self.streams))
 
 class ConfigTests(unittest.TestCase):
     def test_clean_defaults_and_roundtrip(self):

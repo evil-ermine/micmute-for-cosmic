@@ -76,16 +76,12 @@ class Engine:
         self.enabled = ready(self.values)
 
     def make_audio(self, values):
-        if values['mode'] == 'system':
-            return SourceController(baseline_path=runtime_dir() / 'global-baseline.json')
-        return StreamController(values['applications'])
+        return StreamController(values['applications'], baseline_path=runtime_dir() / 'streams-baseline.json')
 
     def sync_audio(self):
         try:
-            if self.enabled:
-                self.audio.sync(not self.controller.open)
-            elif self.audio.original:
-                self.audio.restore()
+            # No shortcut or no selected app must never leave other apps open.
+            self.audio.sync(not self.enabled or not self.controller.open)
             self.error = None
         except AudioError:
             self.error = 'audio_unavailable'
@@ -102,7 +98,7 @@ class Engine:
         state = ('stopped' if stopped else 'setup' if not self.enabled else
                  'permissions' if self.pool.denied or not self.pool.devices else
                  'capture' if self.capturing else 'open' if self.controller.open else 'muted')
-        data = dict(state=state, mode=self.values['mode'], error=self.error, streams=self.audio.count,
+        data = dict(state=state, error=self.error, streams=self.audio.count,
                     shortcut=self.values['shortcut'], version=__version__)
         if data != self.last_state:
             atomic_json(runtime_dir() / 'state.json', data)
@@ -128,7 +124,13 @@ class Engine:
         try:
             # Enforce the closed state before scanning input devices or waiting
             # for the first shortcut event.
+            # Older builds muted hardware sources. Recover that baseline only;
+            # new control acts on application capture streams exclusively.
             self.sync_audio()
+            legacy = runtime_dir() / 'global-baseline.json'
+            if legacy.exists():
+                SourceController(baseline_path=legacy).restore()
+                legacy.unlink(missing_ok=True)
             while self.running:
                 now = time.monotonic()
                 force_reload = self.reload_requested
@@ -146,21 +148,7 @@ class Engine:
                         values = load()
                         if values != self.values or force_reload:
                             self.controller.reset()
-                            if values['mode'] != self.values['mode']:
-                                new_audio = self.make_audio(values)
-                                try:
-                                    if ready(values):
-                                        new_audio.sync(True)
-                                    self.audio.restore()
-                                except AudioError:
-                                    try:
-                                        new_audio.restore()
-                                    except AudioError:
-                                        logging.warning('Could not roll back an unavailable audio target')
-                                    raise
-                                self.audio = new_audio
-                            elif values['mode'] == 'applications':
-                                self.audio.apps = values['applications']
+                            self.audio.apps = values['applications']
                             self.values = values
                             self.enabled = ready(values)
                             self.controller = PushToTalk(values['shortcut'], values['close_delay_ms'], self.changed, values['activation'])
@@ -170,7 +158,7 @@ class Engine:
                         logging.warning('Invalid settings ignored; keeping last valid settings')
                     except AudioError:
                         self.error = 'audio_unavailable'
-                        logging.warning('Audio mode change deferred while the server is unavailable')
+                        logging.warning('Audio settings change deferred while the server is unavailable')
                 capturing = CaptureGuard.active()
                 if capturing:
                     self.controller.reset()

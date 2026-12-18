@@ -6,7 +6,7 @@ from pathlib import Path
 from micmute_cosmic.audio import SourceController
 from micmute_cosmic.config import DEFAULTS, ready
 
-class SystemTests(unittest.TestCase):
+class LegacySourceRecoveryTests(unittest.TestCase):
     def setUp(self):
         self.sources=[self.source(1,'headset',False),self.source(2,'virtual-mic',True),self.source(3,'speakers.monitor',False,'monitor')]
         self.commands=[]
@@ -52,11 +52,15 @@ class SystemTests(unittest.TestCase):
         self.sources[0]=self.source(8,'headset',True)
         audio.restore();self.assertTrue(self.sources[0]['mute'])
 
-    def test_global_default_needs_shortcut_but_no_program_selection(self):
-        self.assertEqual(DEFAULTS['mode'],'system')
+    def test_ready_with_empty_selection_and_legacy_scope_is_discarded(self):
+        from micmute_cosmic.config import validate
+        self.assertNotIn('mode', DEFAULTS)
         self.assertFalse(ready(DEFAULTS))
-        self.assertTrue(ready(dict(DEFAULTS,shortcut=['KEY_F24'])))
-        self.assertFalse(ready(dict(DEFAULTS,mode='applications',shortcut=['KEY_F24'])))
+        for legacy in ('system', 'applications'):
+            values=validate(dict(DEFAULTS, mode=legacy, shortcut=['KEY_F24']))
+            self.assertTrue(ready(values))
+            self.assertNotIn('mode', values)
+
 
 
 class ToggleTests(unittest.TestCase):

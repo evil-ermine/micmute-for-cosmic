@@ -4,9 +4,9 @@ A system-wide push-to-talk system for COSMIC / Wayland, with native COSMIC setti
 
 ## Features
 
-- Start with all microphone sources muted, then use one global shortcut to speak.
+- Start with every app muted, then use one global shortcut to speak in selected apps.
 - Choose **Push-to-talk** (hold to speak) or **Open mic** (press to open, press again to close).
-- Use system-wide control by default, or optionally control selected applications.
+- Keep unselected apps muted, including apps that start recording later.
 - Use a keyboard key, key combination or mouse button.
 - Open the microphone instantly and configure a release delay in Push-to-talk mode.
 - Customize opening/closing sounds, volume and sound previews.
@@ -23,10 +23,10 @@ The initial package targets **Pop!_OS 26.04 with COSMIC, amd64**.
 sudo apt install ./micmute-for-cosmic_0.1.0_amd64.deb
 ```
 
-Open **MicMute for COSMIC**, capture a shortcut and save. System-wide control starts muted.
+Open **MicMute for COSMIC**, select your apps, capture a shortcut and save. All apps start muted.
 Global shortcuts require input-device access; see [setup instructions](docs/SETUP.md).
 
-Open mic also starts muted. Stopping control restores the previous mute states. In optional per-application mode, selecting a browser includes all its microphone-using tabs.
+Open mic also starts muted. Stopping control restores the previous mute states. Selecting a browser includes all its microphone-using tabs.
 
 [Build and test](docs/DEVELOPMENT.md) · [Release notes](CHANGELOG.md) · [Validation](VALIDATION.md)
 

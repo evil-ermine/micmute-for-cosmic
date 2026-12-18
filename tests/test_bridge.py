@@ -27,7 +27,7 @@ class BridgeTests(unittest.TestCase):
 
     def test_native_save_persists_and_restarts_control(self):
         save(DEFAULTS)
-        values=dict(DEFAULTS,mode='applications',language='de',shortcut=['CTRL','KEY_SPACE'],
+        values=dict(DEFAULTS,language='de',shortcut=['CTRL','KEY_SPACE'],
                     applications=[dict(kind='binary',value='voice-app',name='Voice')],sound_enabled=False)
         with patch.object(bridge.services,'control') as control,patch.object(bridge.services,'autostart') as auto,patch.object(bridge.services,'active',return_value=True),patch.object(bridge,'status',return_value={'status':{'state':'muted'},'active':True}):
             result=bridge.dispatch({'op':'save','values':values})

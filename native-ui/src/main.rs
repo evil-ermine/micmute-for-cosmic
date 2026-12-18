@@ -73,7 +73,6 @@ enum Message {
     Sounds(bool),
     AutoStart(bool),
     Language(usize),
-    Mode(usize),
     Activation(usize),
     SoundPath(bool, String),
     Choose(bool),
@@ -173,20 +172,11 @@ impl App {
     }
     fn apply_status(&mut self, data: &Value) {
         self.active = data["active"].as_bool().unwrap_or(false);
-        let system = self.values["mode"] == "system";
         self.state = if self.values["shortcut"]
             .as_array()
             .is_none_or(|a| a.is_empty())
-            || (!system
-                && self.values["applications"]
-                    .as_array()
-                    .is_none_or(|a| a.is_empty()))
         {
-            if system {
-                "setup_system".into()
-            } else {
-                "setup".into()
-            }
+            "setup".into()
         } else {
             data["status"]["error"]
                 .as_str()
@@ -221,30 +211,13 @@ impl App {
             .width(Length::Fill);
         match self.page {
             0 => {
-                let modes = vec![self.t("mode_system"), self.t("mode_applications")];
-                let system = self.values["mode"] == "system";
-                column = column.push(settings::section().title(self.t("control_mode")).add(
-                    widget::dropdown(modes, Some(if system { 0 } else { 1 }), Message::Mode),
-                ));
-                if system {
-                    return column
-                        .push(widget::text::body(self.t("system_note")))
-                        .push(widget::text::body(self.t(
-                            if self.values["activation"] == "toggle" {
-                                "toggle_note"
-                            } else {
-                                "shortcut_note"
-                            },
-                        )))
-                        .into();
-                }
                 column = column.push(widget::text::body(self.t("apps_note"))).push(
                     widget::row::with_capacity(4)
                         .spacing(8)
                         .push(button::standard(self.t("refresh")).on_press(Message::Refresh))
                         .push(button::standard(self.t("add_app")).on_press(Message::Add)),
                 );
-                let mut section = settings::section();
+                let mut section = settings::section().title(self.t("mode_applications"));
                 for (i, app) in self.apps.iter().enumerate() {
                     let name = app["name"].as_str().unwrap_or("Application").to_owned();
                     let state = self.t(if app["active"].as_bool() == Some(true) {
@@ -642,9 +615,6 @@ impl cosmic::Application for App {
             Message::AutoStart(v) => self.values["autostart"] = json!(v),
             Message::Activation(i) => {
                 self.values["activation"] = json!(if i == 0 { "hold" } else { "toggle" });
-            }
-            Message::Mode(i) => {
-                self.values["mode"] = json!(if i == 0 { "system" } else { "applications" });
             }
             Message::Language(i) => {
                 if let Some(lang) = ["auto", "pt_BR", "en", "es", "fr", "de", "ru"].get(i) {

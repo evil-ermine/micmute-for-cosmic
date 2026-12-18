@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='micmute-integration-') as temp:
     config.parent.mkdir(parents=True)
     sys.path.insert(0,str(ROOT))
     from micmute_cosmic.config import DEFAULTS
-    values=dict(DEFAULTS,mode='applications',shortcut=['CTRL','KEY_F23'],close_delay_ms=200,sound_enabled=False,
+    values=dict(DEFAULTS,shortcut=['CTRL','KEY_F23'],close_delay_ms=200,sound_enabled=False,
                 applications=[dict(kind='binary',value='micmute-test-one',name='One'),dict(kind='binary',value='micmute-test-two',name='Two')])
     config.write_text(json.dumps(values))
     runtime=root/'runtime';runtime.mkdir(mode=0o700)
@@ -46,8 +46,10 @@ with tempfile.TemporaryDirectory(prefix='micmute-integration-') as temp:
             data=json.loads(cmd('pactl','-f','json','list','source-outputs'))
             return {s['properties'].get('application.process.binary'):s for s in data if s['properties'].get('application.process.binary','').startswith('micmute-test-')}
         current=wait_for(lambda:streams() if len(streams())==3 else None)
-        for name in ('two','other'):
-            cmd('pactl','set-source-output-mute',str(current['micmute-test-'+name]['index']),'1')
+        # WirePlumber may remember a test app's previous mute state.
+        for name in ('one','two','other'):
+            cmd('pactl','set-source-output-mute',str(current['micmute-test-'+name]['index']),'1' if name=='two' else '0')
+        wait_for(lambda: not streams()['micmute-test-one']['mute'] and not streams()['micmute-test-other']['mute'])
         with (root/'engine.log').open('w') as log:
             engine=subprocess.Popen(['/usr/bin/python3',str(ROOT/'launcher.py'),'--daemon'],env=env,stdout=log,stderr=log)
             wait_for(lambda: streams()['micmute-test-one']['mute'])
@@ -73,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix='micmute-integration-') as temp:
                 # Remove one selection while both streams are closed.
                 values['applications']=values['applications'][:1]
                 config.write_text(json.dumps(values))
-                # Give the reload a full scan; Two must return to its original muted state.
+                # Give the reload a full scan; Two must stay muted after deselection.
                 time.sleep(1.2)
                 assert streams()['micmute-test-two']['mute']
                 ctrl.write(e.EV_KEY,e.KEY_LEFTCTRL,0);ctrl.syn()
@@ -89,10 +91,10 @@ with tempfile.TemporaryDirectory(prefix='micmute-integration-') as temp:
                 current=streams()
                 assert not current['micmute-test-one']['mute'], 'did not restore original unmuted state'
                 assert current['micmute-test-two']['mute']
-                assert current['micmute-test-other']['mute']
+                assert not current['micmute-test-other']['mute']
                 key.write(e.EV_KEY,e.KEY_F23,0);key.syn()
                 ctrl.write(e.EV_KEY,e.KEY_LEFTCTRL,0);ctrl.syn()
-            print('PASS: two selected programs, untouched third program, cross-device combo, 200 ms delay, repress cancellation, deselection and SIGTERM restore.')
+            print('PASS: two selected programs, unselected program muted by default, cross-device combo, 200 ms delay, repress cancellation, deselection and SIGTERM restore.')
     finally:
         if engine and engine.poll() is None:
             engine.terminate()
