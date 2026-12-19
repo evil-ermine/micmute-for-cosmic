@@ -6,3 +6,5 @@ dist/
 *.png
 
 native-ui/target/
+
+!docs/screenshots/*.png

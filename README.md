@@ -15,6 +15,16 @@ A system-wide push-to-talk system for COSMIC / Wayland, with native COSMIC setti
 - Choose Portuguese, English, Spanish, French, German or Russian, or follow the system language.
 - Enable optional session startup and preserve preferences between updates.
 
+## Screenshots
+
+| Selected applications | Open mic and shortcuts |
+| --- | --- |
+| [![Selected applications](docs/screenshots/applications.png)](docs/screenshots/applications.png) | [![Open mic and shortcut settings](docs/screenshots/open-mic.png)](docs/screenshots/open-mic.png) |
+| Sound settings | About |
+| [![Sound settings](docs/screenshots/sound.png)](docs/screenshots/sound.png) | [![About with GitHub links](docs/screenshots/about.png)](docs/screenshots/about.png) |
+
+*Native window captures; the compositor's frosted desktop backdrop is not included.*
+
 ## Install
 
 The initial package targets **Pop!_OS 26.04 with COSMIC, amd64**.
