@@ -29,8 +29,8 @@ An isolated-account install test uses a session-manager stub. It verifies clean 
 
 ## Remaining release validation
 
-Administrator access is unavailable in this execution environment, so a real `apt install`/upgrade/remove cycle was not performed. Run that lifecycle and first-use input-permission setup in a disposable clean COSMIC system before a public release. The existing account already has input access; the new-account permission path was checked in code and messages, not by changing this account's groups.
+Administrator access is unavailable in this execution environment, so a real `apt install`/upgrade/remove cycle was not performed. Run that lifecycle and first-use input-permission setup in a disposable clean COSMIC system before a stable release. The existing account already has input access; the new-account permission path was checked in code and messages, not by changing this account's groups.
 
 The current desktop's enabled frosted theme was tested. Separate physical-monitor scale changes, a full native light-theme switch, and manual file selection through the portal remain release-review checks. The native chooser uses libcosmic's XDG file-chooser integration and compiles against the pinned API.
 
-Source publication to GitHub is authorized. A tagged public package release remains separate from the source upload. The repository and author are evil-ermine/micmute-for-cosmic and evil-ermine; attribution uses the verified GitHub account’s noreply identity. See RELEASE.md.
+The source and the 0.1.0 preview package are published on GitHub. The pre-release label reflects the remaining clean-system and manual desktop checks. The repository and author are evil-ermine/micmute-for-cosmic and evil-ermine; attribution uses the verified GitHub account’s noreply identity. See RELEASE.md.

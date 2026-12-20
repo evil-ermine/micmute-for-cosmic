@@ -27,7 +27,9 @@ Running on COSMIC with native libcosmic controls and the desktop's frosted-glass
 
 ## Install
 
-The initial package targets **Pop!_OS 26.04 with COSMIC, amd64**.
+[Download the .deb](https://github.com/evil-ermine/micmute-for-cosmic/releases/download/v0.1.0/micmute-for-cosmic_0.1.0_amd64.deb) · [Release notes and checksums](https://github.com/evil-ermine/micmute-for-cosmic/releases/tag/v0.1.0)
+
+The initial preview targets **Pop!_OS 26.04 with COSMIC, amd64**.
 
 ```sh
 sudo apt install ./micmute-for-cosmic_0.1.0_amd64.deb

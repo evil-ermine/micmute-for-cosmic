@@ -1,6 +1,6 @@
-# Release 0.1.0 preparation
+# Release 0.1.0 preview
 
-MicMute for COSMIC source is published at [evil-ermine/micmute-for-cosmic](https://github.com/evil-ermine/micmute-for-cosmic). The Debian package is a release candidate; clean-system validation remains pending. No release tag is declared by this document.
+MicMute for COSMIC source is published at [evil-ermine/micmute-for-cosmic](https://github.com/evil-ermine/micmute-for-cosmic). The [0.1.0 pre-release](https://github.com/evil-ermine/micmute-for-cosmic/releases/tag/v0.1.0) includes the amd64 Debian package, matching source archive and SHA-256 checksums. Clean-system validation remains pending.
 
 ## Scope
 
@@ -28,7 +28,7 @@ These checks are distinct from a clean OS installation. A root-level `apt instal
 
 The live integration test requires a desktop audio server and uinput permissions. CI runs the deterministic core suite and builds the package; it does not pretend to validate a COSMIC session on GitHub's Ubuntu runner.
 
-## Before a public release
+## Before a stable release
 
 1. Review the version and release contents for evil-ermine/micmute-for-cosmic.
 2. Run the clean-OS install, permission onboarding, update and remove checks in a disposable COSMIC installation. Review the documented compatibility limits.

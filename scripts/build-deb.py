@@ -54,13 +54,13 @@ Priority: optional
 Architecture: {architecture}
 Maintainer: evil-ermine <367231079+evil-ermine@users.noreply.github.com>
 Homepage: https://github.com/evil-ermine/micmute-for-cosmic
-Depends: libc6 (>= {glibc_min}), libgcc-s1, python3, python3-evdev, python3-dbus, python3-gi, pulseaudio-utils, pipewire-bin, sound-theme-freedesktop, libwayland-client0, libxkbcommon0, libfontconfig1, libfreetype6, libegl1
+Depends: libc6 (>= {glibc_min}), libgcc-s1, python3, python3-evdev, python3-dbus, python3-gi, pulseaudio-utils, pipewire-bin, sound-theme-freedesktop, libwayland-client0, libxkbcommon0, libfontconfig1, libfreetype6, libegl1, xdg-utils
 Recommends: pipewire-pulse
 Installed-Size: {sum(p.stat().st_size for p in (stage/'usr').rglob('*') if p.is_file())//1024+1}
 Description: System-wide push-to-talk for COSMIC
- System-wide microphone control, optional per-application scope, Open mic toggle,
- a panel indicator, configurable global
- shortcuts, release delay, sound cues and six interface languages.
+ Mute all application capture streams by default and open only selected apps
+ with Push-to-talk or Open mic toggle. Includes a panel indicator, native
+ COSMIC settings, global shortcuts, release delay, sound cues and six languages.
 ''')
     # The app handles per-user migration at first launch, not as root in postinst.
     (control/'postinst').write_text('''#!/bin/sh
