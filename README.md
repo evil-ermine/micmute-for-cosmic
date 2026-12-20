@@ -17,13 +17,13 @@ A system-wide push-to-talk system for COSMIC / Wayland, with native COSMIC setti
 
 ## Screenshots
 
-| Selected applications | Open mic and shortcuts |
-| --- | --- |
-| [![Selected applications](docs/screenshots/applications.png)](docs/screenshots/applications.png) | [![Open mic and shortcut settings](docs/screenshots/open-mic.png)](docs/screenshots/open-mic.png) |
-| Sound settings | About |
-| [![Sound settings](docs/screenshots/sound.png)](docs/screenshots/sound.png) | [![About with GitHub links](docs/screenshots/about.png)](docs/screenshots/about.png) |
+Running on COSMIC with native libcosmic controls and the desktop's frosted-glass theme.
 
-*Native window captures; the compositor's frosted desktop backdrop is not included.*
+| Selected applications | Release delay |
+| --- | --- |
+| [![Selected applications with the COSMIC frosted-glass theme](docs/screenshots/applications.png)](docs/screenshots/applications.png) | [![Release delay settings](docs/screenshots/release-delay.png)](docs/screenshots/release-delay.png) |
+| Sound settings | Language and session startup |
+| [![Sound settings](docs/screenshots/sound.png)](docs/screenshots/sound.png) | [![Language and session startup settings](docs/screenshots/language.png)](docs/screenshots/language.png) |
 
 ## Install
 
