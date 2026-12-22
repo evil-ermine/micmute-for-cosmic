@@ -1,22 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Checks on real Windows audio that apps are muted one by one. It needs a
+# Checks on real Windows audio that every app is muted and opened together. It needs a
 # virtual cable as the default input and output, and records only a test tone.
 param([string]$MicMute, [string]$Probe)
 $ErrorActionPreference = 'Stop'
 $MicMute = (Resolve-Path $MicMute).Path
 $work = Join-Path ([IO.Path]::GetTempPath()) "micmute-$PID"
 New-Item -ItemType Directory $work | Out-Null
-foreach ($name in 'tone', 'chosen', 'other', 'late') { Copy-Item $Probe "$work\$name.exe" }
+foreach ($name in 'tone', 'first', 'second', 'late') { Copy-Item $Probe "$work\$name.exe" }
 $env:MICMUTE_SETTINGS_FILE = "$work\settings.json"
 $env:LOCALAPPDATA = "$work\local"
 $script:failed = 0
 $started = @()
 
-function Write-Settings($scope) {
-    @{ shortcut = @('KEY_F24'); scope = $scope; sound_enabled = $false
-       applications = @(@{ name = 'Chosen'; value = 'chosen.exe' }) } |
-        ConvertTo-Json -Depth 4 | Set-Content $env:MICMUTE_SETTINGS_FILE -Encoding utf8NoBOM
-}
 function Listen($name) {
     $script:started += Start-Process "$work\$name.exe" "listen $work\$name.txt 120000" -PassThru -NoNewWindow
 }
@@ -50,36 +45,35 @@ function Hold($moment, $levels) {
 }
 
 try {
-    Write-Settings 'selected'
+    @{ shortcut = @('KEY_F24'); sound_enabled = $false } | ConvertTo-Json |
+        Set-Content $env:MICMUTE_SETTINGS_FILE -Encoding utf8NoBOM
     $started += Start-Process "$work\tone.exe" 'tone 120000' -PassThru -NoNewWindow
-    Listen 'chosen'; Listen 'other'
+    Listen 'first'; Listen 'second'
     Start-Sleep 3
-    Expect 'before MicMute' @{ chosen = $true; other = $true }
-    & "$work\tone.exe" sessions $work
+    Expect 'before MicMute' @{ first = $true; second = $true }
     MicMute '--start'
-    Expect 'started' @{ chosen = $false; other = $false }
-    Hold 'shortcut held, selected apps' @{ chosen = $true; other = $false }
-    Expect 'shortcut released' @{ chosen = $false; other = $false }
+    Expect 'started' @{ first = $false; second = $false }
+    Hold 'shortcut held' @{ first = $true; second = $true }
+    Expect 'shortcut released' @{ first = $false; second = $false }
     Listen 'late'
     Start-Sleep 2
     Expect 'app started later' @{ late = $false }
 
     MicMute '--quit'
-    Expect 'quit' @{ chosen = $true; other = $true; late = $true }
+    Expect 'quit' @{ first = $true; second = $true; late = $true }
 
-    Write-Settings 'all'
     MicMute '--start'
-    Expect 'started again' @{ chosen = $false; other = $false; late = $false }
-    Hold 'shortcut held, all apps' @{ chosen = $true; other = $true; late = $true }
-    Expect 'shortcut released' @{ chosen = $false; other = $false; late = $false }
+    Expect 'started again' @{ first = $false; second = $false; late = $false }
+    Hold 'shortcut held again' @{ first = $true; second = $true; late = $true }
+    Expect 'shortcut released' @{ first = $false; second = $false; late = $false }
 
-    # A crash leaves apps muted; the next run must know that they were open.
+    # A crash leaves the microphone muted; the next run must know that it was open.
     Get-Process MicMute | Stop-Process -Force
     Start-Sleep 1
-    Expect 'after a crash' @{ chosen = $false }
+    Expect 'after a crash' @{ first = $false }
     MicMute '--start'
     MicMute '--stop'
-    Expect 'stopped' @{ chosen = $true; other = $true; late = $true }
+    Expect 'stopped' @{ first = $true; second = $true; late = $true }
 } finally {
     Get-Process MicMute -ErrorAction SilentlyContinue | Stop-Process -Force
     $started | Stop-Process -Force -ErrorAction SilentlyContinue

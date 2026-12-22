@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use crate::audio::Wasapi;
 use crate::config::{Settings, baseline_path};
-use crate::control::{PushToTalk, StreamController};
+use crate::control::{PushToTalk, MicrophoneController};
 use crate::input::Shortcut;
 use crate::sound;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -61,7 +61,7 @@ impl Engine {
         let _ = self.commands.send(command);
     }
 
-    /// Restores the apps' microphone states before returning.
+    /// Restores the microphones' states before returning.
     pub fn quit(&mut self) {
         self.send(Command::Quit);
         if let Some(thread) = self.thread.take() {
@@ -71,7 +71,7 @@ impl Engine {
 }
 
 fn run(mut values: Settings, commands: &Receiver<Command>, changed: impl Fn(State)) {
-    let mut audio: Option<StreamController<Wasapi>> = None;
+    let mut audio: Option<MicrophoneController<Wasapi>> = None;
     let mut ptt = PushToTalk::new(values.close_delay_ms, values.activation);
     let mut shortcut = Shortcut::new(&values.shortcut);
     let mut running = false;
@@ -125,13 +125,13 @@ fn run(mut values: Settings, commands: &Receiver<Command>, changed: impl Fn(Stat
             next_audio = now + Duration::from_millis(if running { 200 } else { 1000 });
             if audio.is_none() {
                 // Retried here, for example while the audio service restarts.
-                audio = Wasapi::new().ok().map(|w| StreamController::new(w, baseline_path()));
+                audio = Wasapi::new().ok().map(|w| MicrophoneController::new(w, baseline_path()));
             }
             healthy = audio.as_mut().is_some_and(|audio| {
                 if running {
-                    audio.sync(open, &values).is_ok()
+                    audio.sync(open).is_ok()
                 } else {
-                    // Also puts back apps that were closed when control stopped.
+                    // Also puts back devices that were unplugged when control stopped.
                     audio.restored() || audio.restore().is_ok()
                 }
             });

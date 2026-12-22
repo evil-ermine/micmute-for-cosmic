@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use crate::apps::{Found, discover};
-use crate::config::{Activation, App, LANGUAGES, Scope, Settings};
+use crate::config::{Activation, LANGUAGES, Settings};
 use crate::engine::State;
 use crate::i18n::Translator;
 use crate::tray::{self, Request};
@@ -14,8 +13,7 @@ use std::time::{Duration, Instant};
 pub const TITLE: &str = "MicMute for Windows";
 const REPOSITORY: &str = "https://github.com/evil-ermine/micmute-for-cosmic";
 /// Catalog key and Segoe icon of each page.
-const PAGES: [(&str, &str); 5] = [
-    ("applications", "\u{E720}"),
+const PAGES: [(&str, &str); 4] = [
     ("shortcut", "\u{E765}"),
     ("delay", "\u{E916}"),
     ("sound", "\u{E767}"),
@@ -23,7 +21,6 @@ const PAGES: [(&str, &str); 5] = [
 ];
 
 enum Event {
-    Apps(Result<Vec<Found>, &'static str>),
     Captured(Result<Option<Vec<String>>, &'static str>),
     Chosen(bool, Option<String>),
     Status(Option<State>),
@@ -36,15 +33,12 @@ struct Window {
     /// The file could not be read; saving would discard it.
     invalid: bool,
     page: usize,
-    apps: Vec<Found>,
     state: Option<State>,
     next_status: Instant,
     capturing: Option<Arc<AtomicBool>>,
     choosing: bool,
     notice: Option<&'static str>,
     about: bool,
-    adding: bool,
-    add: App,
     icons: bool,
     events: Receiver<Event>,
     sender: Sender<Event>,
@@ -200,11 +194,10 @@ impl Window {
         let values = loaded.unwrap_or_default();
         let (sender, events) = channel();
         let page = std::env::var("MICMUTE_UI_PAGE").ok().and_then(|p| p.parse().ok());
-        let window = Self {
+        Self {
             t: Translator::new(&values.language, &system::locale()),
             invalid: error.is_some(),
             page: page.unwrap_or(0).min(PAGES.len() - 1),
-            apps: values.applications.iter().map(|a| Found { app: a.clone(), active: false }).collect(),
             values,
             state: None,
             next_status: Instant::now(),
@@ -212,15 +205,11 @@ impl Window {
             choosing: false,
             notice: error,
             about,
-            adding: false,
-            add: App { value: String::new(), name: String::new() },
             icons,
             events,
             sender,
             snapshot: std::env::var("MICMUTE_UI_SNAPSHOT").ok().map(|path| (path, 0)),
-        };
-        window.refresh(ctx);
-        window
+        }
     }
 
     fn background(&self, ctx: &egui::Context, work: impl FnOnce() -> Option<Event> + Send + 'static) {
@@ -234,18 +223,10 @@ impl Window {
         });
     }
 
-    fn refresh(&self, ctx: &egui::Context) {
-        let saved = self.values.applications.clone();
-        self.background(ctx, move || {
-            Some(Event::Apps(discover(&saved).map_err(|_| "audio_unavailable")))
-        });
-    }
-
     fn receive(&mut self) {
         while let Ok(event) = self.events.try_recv() {
             match event {
-                Event::Apps(Ok(apps)) => self.apps = apps,
-                Event::Apps(Err(error)) | Event::Failed(error) => self.notice = Some(error),
+                Event::Failed(error) => self.notice = Some(error),
                 Event::Status(state) => self.state = state,
                 Event::Chosen(opening, path) => {
                     self.choosing = false;
@@ -330,87 +311,6 @@ impl Window {
         });
     }
 
-    fn applications(&mut self, ui: &mut egui::Ui) {
-        card(ui, |ui| {
-            ui.label(bold(self.t.t("scope"), 14.5));
-            ui.horizontal_wrapped(|ui| {
-                for (scope, key) in [(Scope::All, "scope_all"), (Scope::Selected, "mode_applications")] {
-                    ui.radio_value(&mut self.values.scope, scope, self.t.t(key));
-                }
-            });
-            let all = self.values.scope == Scope::All;
-            ui.weak(self.t.t(if all { "scope_all_note" } else { "apps_note" }));
-        });
-        if self.values.scope == Scope::All {
-            return;
-        }
-        ui.horizontal(|ui| {
-            if ui.button(self.t.t("refresh")).clicked() {
-                self.refresh(ui.ctx());
-            }
-            if ui.button(self.t.t("add_app")).clicked() {
-                self.adding = !self.adding;
-            }
-        });
-        if self.adding {
-            self.add_form(ui);
-        }
-        if self.apps.is_empty() {
-            ui.label(self.t.t("no_apps"));
-        } else {
-            card(ui, |ui| {
-                for (index, found) in self.apps.iter().enumerate() {
-                    if index > 0 {
-                        ui.separator();
-                    }
-                    let selected = &mut self.values.applications;
-                    let mut on = selected.iter().any(|a| a.is(&found.app.value));
-                    let state = if found.active { "active_stream" } else { "waiting_stream" };
-                    if ui.checkbox(&mut on, bold(&found.app.name, 14.5)).changed() {
-                        selected.retain(|a| !a.is(&found.app.value));
-                        if on {
-                            selected.push(found.app.clone());
-                        }
-                    }
-                    ui.add_space(-8.0);
-                    ui.horizontal(|ui| {
-                        ui.add_space(30.0);
-                        ui.small(format!("{} · {}", found.app.value, self.t.t(state)));
-                    });
-                }
-            });
-        }
-        ui.weak(self.t.t("browser_note"));
-    }
-
-    fn add_form(&mut self, ui: &mut egui::Ui) {
-        card(ui, |ui| {
-            for (key, value) in
-                [("app_name", &mut self.add.name), ("app_binary", &mut self.add.value)]
-            {
-                let label = ui.label(self.t.t(key));
-                ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY).margin(8))
-                    .labelled_by(label.id);
-            }
-            ui.weak(self.t.t("binary_hint"));
-            let app = App {
-                name: self.add.name.trim().to_owned(),
-                value: self.add.value.trim().to_owned(),
-            };
-            let complete = !app.name.is_empty() && !app.value.is_empty();
-            if ui.add_enabled(complete, egui::Button::new(self.t.t("add_app"))).clicked() {
-                if !self.values.applications.iter().any(|a| a.is(&app.value)) {
-                    self.values.applications.push(app.clone());
-                }
-                if !self.apps.iter().any(|f| f.app.is(&app.value)) {
-                    self.apps.insert(0, Found { app, active: false });
-                }
-                self.adding = false;
-                self.add = App { value: String::new(), name: String::new() };
-            }
-        });
-    }
-
     fn shortcut(&mut self, ui: &mut egui::Ui) {
         let toggle = self.values.activation == Activation::Toggle;
         card(ui, |ui| {
@@ -455,6 +355,7 @@ impl Window {
                 ui.label(self.t.t("capture_hint"));
             }
         });
+        ui.weak(self.t.t("all_apps_note"));
         ui.weak(self.t.t("admin_note"));
     }
 
@@ -684,10 +585,9 @@ impl eframe::App for Window {
                 self.header(ui);
                 egui::ScrollArea::vertical().id_salt(self.page).auto_shrink(false).show(ui, |ui| {
                     match self.page {
-                        0 => self.applications(ui),
-                        1 => self.shortcut(ui),
-                        2 => self.delay(ui),
-                        3 => self.sounds(ui),
+                        0 => self.shortcut(ui),
+                        1 => self.delay(ui),
+                        2 => self.sounds(ui),
                         _ => self.language(ui),
                     }
                 });

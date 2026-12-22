@@ -36,7 +36,7 @@ jobs:
           New-Item $personalize -ErrorAction Ignore | Out-Null
           foreach ($theme in 'dark', 'light') {
             Set-ItemProperty $personalize AppsUseLightTheme ([int]($theme -eq 'light')) -Type DWord
-            foreach ($page in 0..4) {
+            foreach ($page in 0..3) {
               $env:MICMUTE_UI_PAGE = $page
               $env:MICMUTE_UI_SNAPSHOT = "screenshots\$theme-$page.png"
               $window = Start-Process target\release\MicMute.exe '--settings' -PassThru -RedirectStandardError errors.txt

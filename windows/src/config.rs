@@ -22,38 +22,12 @@ pub enum Activation {
     Toggle,
 }
 
-/// Which apps the shortcut may open.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Scope {
-    #[default]
-    Selected,
-    /// Every app, including those that start recording later.
-    All,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct App {
-    /// Executable file name, such as `Discord.exe`.
-    pub value: String,
-    pub name: String,
-}
-
-impl App {
-    pub fn is(&self, exe: &str) -> bool {
-        self.value.to_lowercase() == exe.to_lowercase()
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub schema_version: u32,
     pub activation: Activation,
     pub shortcut: Vec<String>,
-    pub scope: Scope,
-    /// Kept while the scope is `All`, so switching back loses nothing.
-    pub applications: Vec<App>,
     pub close_delay_ms: u32,
     pub sound_enabled: bool,
     pub volume: f32,
@@ -70,8 +44,6 @@ impl Default for Settings {
             schema_version: 1,
             activation: Activation::Hold,
             shortcut: vec![],
-            scope: Scope::Selected,
-            applications: vec![],
             close_delay_ms: 0,
             sound_enabled: true,
             volume: 0.4,
@@ -103,18 +75,10 @@ impl Settings {
         if !(0.0..=1.0).contains(&self.volume) {
             return Err("volume_invalid");
         }
-        if !LANGUAGES.iter().any(|(code, _)| *code == self.language)
-            || self.applications.len() > 256
-            || self.applications.iter().any(|a| a.value.is_empty())
-        {
+        if !LANGUAGES.iter().any(|(code, _)| *code == self.language) {
             return Err("config_invalid");
         }
         Ok(self)
-    }
-
-    /// `exe` is empty when Windows does not reveal the program.
-    pub fn allows(&self, exe: &str) -> bool {
-        self.scope == Scope::All || (!exe.is_empty() && self.applications.iter().any(|a| a.is(exe)))
     }
 
     pub fn ready(&self) -> bool {
@@ -167,7 +131,7 @@ pub fn settings_path() -> PathBuf {
 }
 
 pub fn baseline_path() -> PathBuf {
-    folder("LOCALAPPDATA").join("streams-baseline.json")
+    folder("LOCALAPPDATA").join("microphones-baseline.json")
 }
 
 /// A crash or power loss leaves either the old or the new file, never half of one.
@@ -201,7 +165,7 @@ mod tests {
     fn defaults_and_roundtrip() {
         let path = temp("roundtrip");
         let fresh = Settings::load_from(&path).unwrap();
-        assert!(!fresh.ready() && !fresh.autostart && fresh.applications.is_empty());
+        assert!(!fresh.ready() && !fresh.autostart);
         let values = Settings {
             shortcut: vec!["KEY_SPACE".into(), "CTRL".into()],
             close_delay_ms: 250,

@@ -8,8 +8,6 @@ mod i18n;
 mod keys;
 
 #[cfg(windows)]
-mod apps;
-#[cfg(windows)]
 mod audio;
 #[cfg(windows)]
 mod engine;
@@ -86,12 +84,11 @@ fn diagnose() {
     use control::Backend;
     println!("MicMute {}", env!("CARGO_PKG_VERSION"));
     println!("state: {:?}", tray::query());
-    match audio::Wasapi::new().and_then(|mut audio| audio.streams()) {
-        Ok(streams) => {
-            println!("capture sessions: {}", streams.len());
-            for stream in streams {
-                println!("{:?} mute={} active={}", stream.exe, stream.mute, stream.active);
-                println!("    {}", stream.id);
+    match audio::Wasapi::new().and_then(|mut audio| audio.microphones()) {
+        Ok(microphones) => {
+            println!("microphones: {}", microphones.len());
+            for microphone in microphones {
+                println!("{} mute={}", microphone.id, microphone.mute);
             }
         }
         Err(_) => println!("audio service unavailable"),

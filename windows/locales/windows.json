@@ -1,50 +1,38 @@
 {
   "en": {
-    "binary_hint": "Use the exact executable name shown in Task Manager, for example Discord.exe.",
     "builtin_sound": "Built-in sound",
     "admin_note": "If the shortcut does not work while a program running as administrator is focused, run MicMute as administrator too.",
-    "scope": "Apps opened by the shortcut",
-    "scope_all": "All apps",
-    "scope_all_note": "The shortcut opens the microphone for every app, including apps that start recording later. All of them start muted."
+    "all_apps_note": "The shortcut opens the microphone for every app, including apps that start recording later. All of them start muted.",
+    "restore_note": "Stopping control restores each microphone’s previous state."
   },
   "pt_BR": {
-    "binary_hint": "Use o nome exato do executável mostrado no Gerenciador de Tarefas, por exemplo Discord.exe.",
     "builtin_sound": "Som integrado",
     "admin_note": "Se o atalho não funcionar com um programa executado como administrador em foco, execute o MicMute também como administrador.",
-    "scope": "Apps que o atalho abre",
-    "scope_all": "Todos os apps",
-    "scope_all_note": "O atalho abre o microfone para todos os apps, inclusive os que começarem a gravar depois. Todos começam mutados."
+    "all_apps_note": "O atalho abre o microfone para todos os apps, inclusive os que começarem a gravar depois. Todos começam mutados.",
+    "restore_note": "Parar o controle restaura o estado anterior de cada microfone."
   },
   "es": {
-    "binary_hint": "Usa el nombre exacto del ejecutable que muestra el Administrador de tareas, por ejemplo Discord.exe.",
     "builtin_sound": "Sonido integrado",
     "admin_note": "Si el atajo no funciona con un programa ejecutado como administrador en primer plano, ejecuta también MicMute como administrador.",
-    "scope": "Apps que abre el atajo",
-    "scope_all": "Todas las apps",
-    "scope_all_note": "El atajo abre el micrófono para todas las apps, incluidas las que empiecen a grabar después. Todas empiezan silenciadas."
+    "all_apps_note": "El atajo abre el micrófono para todas las apps, incluidas las que empiecen a grabar después. Todas empiezan silenciadas.",
+    "restore_note": "Al detener el control se restaura el estado anterior de cada micrófono."
   },
   "fr": {
-    "binary_hint": "Utilisez le nom exact de l’exécutable affiché dans le Gestionnaire des tâches, par exemple Discord.exe.",
     "builtin_sound": "Son intégré",
     "admin_note": "Si le raccourci ne fonctionne pas lorsqu’un programme exécuté en tant qu’administrateur est actif, exécutez aussi MicMute en tant qu’administrateur.",
-    "scope": "Applications ouvertes par le raccourci",
-    "scope_all": "Toutes les applications",
-    "scope_all_note": "Le raccourci ouvre le microphone pour toutes les applications, y compris celles qui commencent à enregistrer plus tard. Toutes démarrent en sourdine."
+    "all_apps_note": "Le raccourci ouvre le microphone pour toutes les applications, y compris celles qui commencent à enregistrer plus tard. Toutes démarrent en sourdine.",
+    "restore_note": "L’arrêt du contrôle rétablit l’état précédent de chaque microphone."
   },
   "de": {
-    "binary_hint": "Verwenden Sie den genauen Namen der ausführbaren Datei aus dem Task-Manager, zum Beispiel Discord.exe.",
     "builtin_sound": "Integrierter Ton",
     "admin_note": "Falls das Tastenkürzel nicht funktioniert, während ein als Administrator ausgeführtes Programm aktiv ist, führen Sie MicMute ebenfalls als Administrator aus.",
-    "scope": "Vom Tastenkürzel geöffnete Apps",
-    "scope_all": "Alle Apps",
-    "scope_all_note": "Das Tastenkürzel öffnet das Mikrofon für alle Apps, auch für solche, die erst später aufnehmen. Alle starten stummgeschaltet."
+    "all_apps_note": "Das Tastenkürzel öffnet das Mikrofon für alle Apps, auch für solche, die erst später aufnehmen. Alle starten stummgeschaltet.",
+    "restore_note": "Beim Beenden der Steuerung wird der vorherige Zustand jedes Mikrofons wiederhergestellt."
   },
   "ru": {
-    "binary_hint": "Укажите точное имя исполняемого файла из диспетчера задач, например Discord.exe.",
     "builtin_sound": "Встроенный звук",
     "admin_note": "Если сочетание не работает, когда активна программа, запущенная от имени администратора, запустите MicMute тоже от имени администратора.",
-    "scope": "Приложения, открываемые сочетанием",
-    "scope_all": "Все приложения",
-    "scope_all_note": "Сочетание включает микрофон для всех приложений, включая те, что начнут запись позже. Изначально звук выключен у всех."
+    "all_apps_note": "Сочетание включает микрофон для всех приложений, включая те, что начнут запись позже. Изначально звук выключен у всех.",
+    "restore_note": "При остановке управления восстанавливается прежнее состояние каждого микрофона."
   }
 }

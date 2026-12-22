@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add a Windows version in `windows/`, with an all-apps mode besides selected apps.
+- Add a Windows version in `windows/`. Its shortcut controls the microphone for all apps.
 
 ## 0.1.0
 
