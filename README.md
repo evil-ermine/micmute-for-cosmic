@@ -2,6 +2,8 @@
 
 A system-wide push-to-talk system for COSMIC / Wayland, with native COSMIC settings.
 
+Using Windows? See [MicMute for Windows](windows/README.md).
+
 ## Features
 
 - Start with every app muted, then use one global shortcut to speak in selected apps.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add a Windows version in `windows/`, with an all-apps mode besides selected apps.
+
 ## 0.1.0
 
 - Mute every application capture stream at startup; only selected apps may open with the global shortcut.
