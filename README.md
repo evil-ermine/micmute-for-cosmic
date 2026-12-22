@@ -2,7 +2,7 @@
 
 A system-wide push-to-talk system for COSMIC / Wayland, with native COSMIC settings.
 
-Using Windows? See [MicMute for Windows](windows/README.md).
+Using Windows? Get [MicMute for Windows](https://github.com/evil-ermine/micmute-for-windows).
 
 ## Features
 

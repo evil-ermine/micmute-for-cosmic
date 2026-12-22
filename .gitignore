@@ -8,5 +8,3 @@ dist/
 native-ui/target/
 
 !docs/screenshots/*.png
-!windows/assets/*.png
-windows/target/

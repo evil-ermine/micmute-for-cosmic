@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Add a Windows version in `windows/`. Its shortcut controls the microphone for all apps.
-
 ## 0.1.0
 
 - Mute every application capture stream at startup; only selected apps may open with the global shortcut.
