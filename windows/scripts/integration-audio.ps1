@@ -37,9 +37,14 @@ function Expect($moment, $levels) {
     }
 }
 function Hold($moment, $levels) {
-    $key = Start-Process "$work\tone.exe" 'key 1200' -PassThru -NoNewWindow
+    $key = Start-Process "$work\tone.exe" 'key 2500' -PassThru -NoNewWindow
     Start-Sleep -Milliseconds 950
+    $before = $script:failed
     Expect $moment $levels
+    if ($script:failed -ne $before) {
+        $null = Start-Process $MicMute '--diagnose' -RedirectStandardOutput "$work\diagnose.txt" -PassThru -Wait
+        Get-Content "$work\diagnose.txt"
+    }
     $key.WaitForExit()
     Start-Sleep -Milliseconds 800
 }

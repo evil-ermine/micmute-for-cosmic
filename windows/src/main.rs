@@ -91,6 +91,7 @@ fn diagnose() {
             println!("capture sessions: {}", streams.len());
             for stream in streams {
                 println!("{:?} mute={} active={}", stream.exe, stream.mute, stream.active);
+                println!("    {}", stream.id);
             }
         }
         Err(_) => println!("audio service unavailable"),
