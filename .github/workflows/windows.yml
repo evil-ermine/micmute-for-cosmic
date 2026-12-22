@@ -32,12 +32,17 @@ jobs:
       - name: Render every settings page
         run: |
           New-Item -ItemType Directory screenshots | Out-Null
-          foreach ($page in 0..4) {
-            $env:MICMUTE_UI_PAGE = $page
-            $env:MICMUTE_UI_SNAPSHOT = "screenshots\$page.png"
-            $window = Start-Process target\release\MicMute.exe '--settings' -PassThru -RedirectStandardError errors.txt
-            if (-not $window.WaitForExit(60000)) { $window.Kill(); Get-Content errors.txt; throw "Page $page did not render" }
-            if (-not (Test-Path $env:MICMUTE_UI_SNAPSHOT)) { Get-Content errors.txt; throw "Page $page has no image" }
+          $personalize = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+          New-Item $personalize -ErrorAction Ignore | Out-Null
+          foreach ($theme in 'dark', 'light') {
+            Set-ItemProperty $personalize AppsUseLightTheme ([int]($theme -eq 'light')) -Type DWord
+            foreach ($page in 0..4) {
+              $env:MICMUTE_UI_PAGE = $page
+              $env:MICMUTE_UI_SNAPSHOT = "screenshots\$theme-$page.png"
+              $window = Start-Process target\release\MicMute.exe '--settings' -PassThru -RedirectStandardError errors.txt
+              if (-not $window.WaitForExit(60000)) { $window.Kill(); Get-Content errors.txt; throw "Page $page ($theme) did not render" }
+              if (-not (Test-Path $env:MICMUTE_UI_SNAPSHOT)) { Get-Content errors.txt; throw "Page $page ($theme) has no image" }
+            }
           }
       - uses: actions/upload-artifact@v4
         with:

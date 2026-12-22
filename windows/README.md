@@ -11,6 +11,7 @@ System-wide push-to-talk for Windows 10 and 11 (64-bit). It has the features of
 - A keyboard key, a key combination or a mouse button as the shortcut.
 - Built-in sound cues, or your own WAV, MP3, OGG or FLAC files.
 - Notification-area icon with the microphone state and a menu.
+- Light and dark themes that follow Windows, with its accent colour.
 - Portuguese, English, Spanish, French, German and Russian.
 
 ## Use

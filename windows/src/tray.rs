@@ -302,6 +302,7 @@ pub fn run() -> Result<()> {
     if !only_instance(w!("Local\\MicMute.Tray")) {
         return Ok(());
     }
+    system::allow_dark_menus();
     let values = Settings::load().unwrap_or_default();
     unsafe {
         let module = GetModuleHandleW(None)?;
