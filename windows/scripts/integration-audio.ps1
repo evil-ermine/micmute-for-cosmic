@@ -55,6 +55,7 @@ try {
     Listen 'chosen'; Listen 'other'
     Start-Sleep 3
     Expect 'before MicMute' @{ chosen = $true; other = $true }
+    & "$work\tone.exe" sessions $work
     MicMute '--start'
     Expect 'started' @{ chosen = $false; other = $false }
     Hold 'shortcut held, selected apps' @{ chosen = $true; other = $false }

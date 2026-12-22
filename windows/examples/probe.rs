@@ -56,6 +56,62 @@ fn main() {
                 let _ = std::fs::rename(&temp, &args[1]);
             }
         }
+        // TEMPORARY experiment: does muting one capture session affect another?
+        "sessions" => unsafe {
+            use windows::Win32::Media::Audio::*;
+            use windows::Win32::System::Com::*;
+            use windows::core::{GUID, Interface};
+            CoInitializeEx(None, COINIT_MULTITHREADED).unwrap();
+            let devices: IMMDeviceEnumerator =
+                CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).unwrap();
+            let device = devices.GetDefaultAudioEndpoint(eCapture, eConsole).unwrap();
+            let manager: IAudioSessionManager2 = device.Activate(CLSCTX_ALL, None).unwrap();
+            let list = manager.GetSessionEnumerator().unwrap();
+            let mut all = vec![];
+            for i in 0..list.GetCount().unwrap() {
+                let control = list.GetSession(i).unwrap();
+                let info: IAudioSessionControl2 = control.cast().unwrap();
+                let volume: ISimpleAudioVolume = control.cast().unwrap();
+                let id = info.GetSessionIdentifier().unwrap().to_string().unwrap();
+                if let Some(exe) = id.split("%b").next().and_then(|p| p.rsplit('\\').next()) {
+                    if exe.ends_with(".exe") {
+                        println!("{exe} group={:?} pid={:?}", control.GetGroupingParam(), info.GetProcessId());
+                        all.push((exe.to_owned(), control, volume));
+                    }
+                }
+            }
+            let show = |title: &str| {
+                for wait in [0, 50, 700] {
+                    std::thread::sleep(Duration::from_millis(wait));
+                    print!("{title} +{wait}ms:");
+                    for (exe, _, volume) in &all {
+                        let level = std::fs::read_to_string(format!("{}\\{}.txt", args[1], exe.trim_end_matches(".exe")));
+                        print!(" {exe} mute={} vol={:.2} level={}", volume.GetMute().unwrap().as_bool(), volume.GetMasterVolume().unwrap(), level.unwrap_or_default());
+                    }
+                    println!();
+                }
+            };
+            let null = std::ptr::null();
+            show("start");
+            for (exe, _, volume) in &all {
+                volume.SetMute(true, null).unwrap();
+                show(&format!("mute only {exe}"));
+                volume.SetMute(false, null).unwrap();
+                show(&format!("unmute {exe}"));
+            }
+            for (exe, _, volume) in &all {
+                volume.SetMasterVolume(0.0, null).unwrap();
+                show(&format!("volume 0 only {exe}"));
+                volume.SetMasterVolume(1.0, null).unwrap();
+                show(&format!("volume 1 {exe}"));
+            }
+            for (_, control, _) in &all {
+                control.SetGroupingParam(&GUID::new().unwrap(), null).unwrap();
+            }
+            all[0].2.SetMute(true, null).unwrap();
+            show("own groups, mute first");
+            all[0].2.SetMute(false, null).unwrap();
+        },
         _ => panic!("unknown action"),
     }
 }
