@@ -1,0 +1,74 @@
+name: Windows
+on:
+  push: &changes
+    paths: [windows/**, micmute_cosmic/locales/**, .github/workflows/windows.yml]
+  pull_request: *changes
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: windows
+    shell: pwsh
+env:
+  RUSTFLAGS: -C target-feature=+crt-static
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked --bin MicMute --example probe
+      - name: Render every settings page
+        run: |
+          New-Item -ItemType Directory screenshots | Out-Null
+          foreach ($page in 0..4) {
+            $env:MICMUTE_UI_PAGE = $page
+            $env:MICMUTE_UI_SNAPSHOT = "screenshots\$page.png"
+            $window = Start-Process target\release\MicMute.exe '--settings' -PassThru
+            if (-not $window.WaitForExit(60000)) { $window.Kill(); throw "Page $page did not render" }
+            if (-not (Test-Path $env:MICMUTE_UI_SNAPSHOT)) { throw "Page $page has no image" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MicMute-for-Windows
+          path: windows/target/release/MicMute.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-files
+          path: |
+            windows/screenshots
+            windows/target/release/examples/probe.exe
+  audio:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: windows/built
+          merge-multiple: true
+      - name: Install a virtual audio cable on the test machine
+        run: |
+          Invoke-WebRequest https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile cable.zip
+          Expand-Archive cable.zip cable
+          $signer = (Get-AuthenticodeSignature cable\vbaudio_cable64_win7.sys).SignerCertificate
+          $file = Export-Certificate -Cert $signer -FilePath cable\signer.cer
+          Import-Certificate $file -CertStoreLocation Cert:\LocalMachine\TrustedPublisher | Out-Null
+          Start-Service audiosrv
+          Start-Process cable\VBCABLE_Setup_x64.exe '-i -h' -Wait
+          Start-Sleep 5
+          Get-PnpDevice -Class AudioEndpoint | Format-Table Status, FriendlyName
+      - name: Allow the microphone
+        run: |
+          foreach ($root in 'HKLM:', 'HKCU:') {
+            foreach ($sub in '', '\NonPackaged') {
+              $key = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone$sub"
+              New-Item $key -Force | Out-Null
+              Set-ItemProperty $key Value Allow
+            }
+          }
+      - run: .\scripts\integration-audio.ps1 -MicMute (Get-ChildItem built -Recurse MicMute.exe).FullName -Probe (Get-ChildItem built -Recurse probe.exe).FullName
