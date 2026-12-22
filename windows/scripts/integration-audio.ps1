@@ -21,7 +21,10 @@ function Listen($name) {
     $script:started += Start-Process "$work\$name.exe" "listen $work\$name.txt 120000" -PassThru -NoNewWindow
 }
 function MicMute($argument) {
-    $process = Start-Process $MicMute $argument -PassThru -Wait
+    # Not -Wait: that would also wait for the background process it starts.
+    $process = Start-Process $MicMute $argument -PassThru
+    $null = $process.Handle # Keeps the exit code readable.
+    if (-not $process.WaitForExit(15000)) { throw "MicMute $argument did not finish" }
     if ($process.ExitCode) { throw "MicMute $argument failed" }
     Start-Sleep -Milliseconds 900
 }
