@@ -104,6 +104,7 @@ fn install_style(ctx: &egui::Context) {
             style.spacing.interact_size.y = 32.0;
             style.spacing.icon_width = 20.0;
             style.spacing.icon_width_inner = 11.0;
+            style.spacing.icon_spacing = 8.0;
             style.interaction.selectable_labels = false;
             let gray = Color32::from_gray;
             let v = &mut style.visuals;
@@ -126,6 +127,9 @@ fn install_style(ctx: &egui::Context) {
                 widget.corner_radius = 5.into();
                 widget.fg_stroke.color = if dark { gray(240) } else { gray(25) };
             }
+            // Outlines keep unchecked boxes and empty fields visible.
+            let outline = if dark { gray(110) } else { gray(170) };
+            v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, outline);
             let text = if dark { gray(235) } else { gray(30) };
             v.widgets.noninteractive.fg_stroke.color = text;
         });
@@ -479,7 +483,7 @@ impl Window {
             ui.label(self.t.t("volume"));
             ui.spacing_mut().slider_width = (ui.available_width() - 110.0_f32).max(100.0);
             let mut volume = (self.values.volume * 100.0).round();
-            if ui.add(egui::Slider::new(&mut volume, 0.0..=100.0_f32).step_by(1.0).suffix("%")).changed() {
+            if ui.add(egui::Slider::new(&mut volume, 0.0..=100.0_f32).fixed_decimals(0).suffix("%")).changed() {
                 self.values.volume = volume / 100.0;
             }
         });
