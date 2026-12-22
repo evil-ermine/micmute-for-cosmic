@@ -21,16 +21,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --release --locked
       - run: cargo build --release --locked --bin MicMute --example probe
-      - name: Render every settings page
-        run: |
-          New-Item -ItemType Directory screenshots | Out-Null
-          foreach ($page in 0..4) {
-            $env:MICMUTE_UI_PAGE = $page
-            $env:MICMUTE_UI_SNAPSHOT = "screenshots\$page.png"
-            $window = Start-Process target\release\MicMute.exe '--settings' -PassThru
-            if (-not $window.WaitForExit(60000)) { $window.Kill(); throw "Page $page did not render" }
-            if (-not (Test-Path $env:MICMUTE_UI_SNAPSHOT)) { throw "Page $page has no image" }
-          }
       - uses: actions/upload-artifact@v4
         with:
           name: MicMute-for-Windows
@@ -38,11 +28,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-test-files
-          path: |
-            windows/screenshots
-            windows/target/release/examples/probe.exe
+          path: windows/target/release/examples/probe.exe
+      - name: Render every settings page
+        run: |
+          New-Item -ItemType Directory screenshots | Out-Null
+          foreach ($page in 0..4) {
+            $env:MICMUTE_UI_PAGE = $page
+            $env:MICMUTE_UI_SNAPSHOT = "screenshots\$page.png"
+            $window = Start-Process target\release\MicMute.exe '--settings' -PassThru -RedirectStandardError errors.txt
+            if (-not $window.WaitForExit(60000)) { $window.Kill(); Get-Content errors.txt; throw "Page $page did not render" }
+            if (-not (Test-Path $env:MICMUTE_UI_SNAPSHOT)) { Get-Content errors.txt; throw "Page $page has no image" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: windows/screenshots
   audio:
     needs: build
+    # The build artifacts are enough, even if the pages failed to render.
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

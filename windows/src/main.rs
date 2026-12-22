@@ -68,9 +68,14 @@ fn settings(about: bool) {
         }
         return;
     }
+    // Without a console, a failure would otherwise just make the window vanish.
+    let show = |text: String| unsafe {
+        eprintln!("{text}");
+        MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(ui::TITLE), MB_ICONERROR);
+    };
+    std::panic::set_hook(Box::new(move |panic| show(panic.to_string())));
     if let Err(error) = ui::run(about) {
-        let text = HSTRING::from(error.to_string());
-        unsafe { MessageBoxW(None, &text, &HSTRING::from(ui::TITLE), MB_ICONERROR) };
+        show(error.to_string());
         std::process::exit(1);
     }
 }
